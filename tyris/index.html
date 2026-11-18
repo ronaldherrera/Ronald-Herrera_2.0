@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Para Tyris · Ronald Herrera</title>
+<meta name="description" content="Propuesta de Ronald Herrera para Tyris: un prototipo de su portada y su asistente funcionando, en lugar de una carta.">
+<link rel="icon" href="/tyris/img/favicon-ronald.svg" type="image/svg+xml">
+<link rel="preload" href="/tyris/fuentes/brother-extrabold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/tyris/fuentes/brother-regular.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Brother 1816";src:url(/tyris/fuentes/brother-regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Brother 1816";src:url(/tyris/fuentes/brother-bold.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Brother 1816";src:url(/tyris/fuentes/brother-extrabold.woff2) format("woff2");font-weight:800;font-display:swap}
+@font-face{font-family:"Brother 1816";src:url(/tyris/fuentes/brother-bookitalic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
+:root{
+  --fondo:#101010; --fondo-2:#171717; --fondo-3:#1d1d1d; --texto:#eae5ca; --apagado:rgba(234,229,202,.62); --linea:rgba(234,229,202,.12);
+  --dorado:#c4ab57; --azul:#a7d5f5; --coral:#ed8e6a; --tyris:#78b0ae;
+  --ancho:1180px; --lado:clamp(16px,4vw,40px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:100px}
+body{background:var(--fondo);color:var(--texto);font:400 17px/1.6 "Brother 1816",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+/* Rejilla de fondo, como en ronaldherrera.es */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(var(--linea) 1px,transparent 1px),linear-gradient(90deg,var(--linea) 1px,transparent 1px);background-size:64px 64px;opacity:.35;mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%)}
+img{max-width:100%;display:block}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--dorado);outline-offset:3px;border-radius:6px}
+.envoltura{max-width:var(--ancho);margin:0 auto;padding:0 var(--lado)}
+.salto{position:absolute;left:-9999px;top:10px;background:var(--texto);color:var(--fondo);padding:10px 16px;border-radius:30px;z-index:200}
+.salto:focus{left:16px}
+h1,h2,h3{font-weight:800;line-height:1.02;letter-spacing:-.02em}
+.etiqueta{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--dorado)}
+.boton{display:inline-flex;align-items:center;gap:10px;padding:15px 26px;border-radius:4px;font:700 13px "Brother 1816",sans-serif;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;border:1px solid var(--linea);background:var(--fondo-2);color:var(--texto);cursor:pointer;transition:transform .2s,background .2s,border-color .2s}
+.boton:hover{transform:translateY(-2px);border-color:rgba(234,229,202,.35)}
+.boton--crema{background:var(--texto);color:var(--fondo);border-color:var(--texto)}
+.solo-lectores{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Navegación en cápsula */
+.nav{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:80;width:min(1140px,calc(100% - 24px));display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 12px 10px 22px;border-radius:40px;background:rgba(16,16,16,.72);backdrop-filter:blur(14px);border:1px solid var(--linea)}
+.nav__logo img{height:20px;width:auto}
+.nav ul{display:flex;gap:26px;list-style:none}
+.nav ul a{text-decoration:none;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--apagado)}
+.nav ul a:hover,.nav ul a.actual{color:var(--texto)}
+.nav__cta{border:1px solid var(--dorado);color:var(--dorado);border-radius:30px;padding:9px 18px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;white-space:nowrap}
+@media (max-width:900px){.nav ul{display:none}}
+
+/* Portada */
+.portada{min-height:100vh;padding:140px 0 70px;display:grid;align-items:center}
+.portada__rejilla{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(30px,5vw,60px);align-items:center}
+.portada h1{font-size:clamp(30px,2.9vw,46px);line-height:1.08;margin:18px 0 24px}
+.portada h1 span{display:block}
+.portada h1 .azul{color:var(--azul)}
+.portada p{color:var(--apagado);max-width:52ch}
+.portada p strong{color:var(--texto);font-weight:700}
+.botones{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+@media (max-width:980px){.portada__rejilla{grid-template-columns:1fr}.portada{padding-top:120px}}
+
+/* Maquetas */
+.escena{position:relative;aspect-ratio:16/12}
+.navegador{position:absolute;inset:0 12% 10% 0;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 40px 90px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.08)}
+.navegador__barra{height:34px;background:#ececec;display:flex;align-items:center;gap:7px;padding:0 12px}
+.navegador__barra i{width:10px;height:10px;border-radius:50%;background:#d0d0d0}
+.navegador__barra span{margin-left:12px;flex:1;max-width:60%;height:20px;border-radius:10px;background:#fff;font:12px/20px system-ui;color:#777;padding:0 12px;white-space:nowrap;overflow:hidden}
+.pantalla{position:relative;height:calc(100% - 34px);overflow:hidden}
+/* El iframe se pinta a 1280 px de ancho y se escala al tamaño de la maqueta (lo calcula el script) */
+.pantalla iframe{position:absolute;top:0;left:0;width:1280px;border:0;transform-origin:0 0}
+.movil{position:absolute;right:0;bottom:0;width:30%;aspect-ratio:9/19;border-radius:34px;background:#0b0b0b;padding:9px;box-shadow:0 30px 70px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.12)}
+.movil__pantalla{position:relative;width:100%;height:100%;border-radius:26px;overflow:hidden;background:#fff}
+.movil__pantalla iframe{position:absolute;top:0;left:0;width:390px;border:0;transform-origin:0 0}
+.movil::before{content:"";position:absolute;top:16px;left:50%;transform:translateX(-50%);width:28%;height:16px;border-radius:10px;background:#0b0b0b;z-index:2}
+/* En la portada las maquetas son un escaparate: no capturan el scroll (las navegables están en 02 y 03) */
+.portada .escena iframe{pointer-events:none}
+.flotante{position:absolute;z-index:3;background:var(--fondo-2);border:1px solid var(--linea);border-radius:30px;padding:7px 14px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.4);white-space:nowrap}
+.flotante b{color:var(--dorado)}
+
+/* Capítulos */
+.capitulo{padding:clamp(90px,12vw,150px) 0;border-top:1px solid var(--linea)}
+.capitulo__cab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:clamp(24px,5vw,70px);align-items:end;margin-bottom:56px}
+.capitulo__cab h2{font-size:clamp(36px,5vw,64px);margin-top:14px}
+.capitulo__cab h2 em{font-style:normal;color:var(--coral)}
+.capitulo__cab p{color:var(--apagado)}
+.num{font-size:12px;letter-spacing:.16em;font-weight:700;color:var(--apagado);margin-right:10px}
+@media (max-width:860px){.capitulo__cab{grid-template-columns:1fr}}
+
+/* 01 · Lo que vi */
+.hallazgos{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;list-style:none}
+.hallazgo{background:var(--fondo-2);border:1px solid var(--linea);border-radius:14px;padding:26px}
+.hallazgo strong{display:block;font-size:clamp(34px,3.6vw,46px);font-weight:800;line-height:1;margin-bottom:12px;color:var(--texto)}
+.hallazgo:nth-child(3n+1) strong{color:var(--dorado)}
+.hallazgo:nth-child(3n+2) strong{color:var(--azul)}
+.hallazgo:nth-child(3n) strong{color:var(--coral)}
+.hallazgo p{color:var(--apagado);font-size:15px}
+.hallazgo--chat{grid-column:span 2;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
+.burbuja{background:#fff;color:#151515;border-radius:16px;padding:14px 16px;font:14px/1.45 system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.burbuja b{display:block;color:#2f6b45;margin-bottom:4px}
+.burbuja small{display:block;text-align:right;color:#888;margin-top:6px;font-size:11px}
+.burbuja+.burbuja{margin-top:10px;opacity:.7}
+.hallazgo .burbuja{color:#151515;font-size:14px}
+@media (max-width:900px){.hallazgos{grid-template-columns:1fr 1fr}.hallazgo--chat{grid-column:1/-1}}
+@media (max-width:560px){.hallazgos{grid-template-columns:1fr}.hallazgo--chat{grid-template-columns:1fr}}
+.aviso-tono{margin-top:28px;color:var(--apagado);font-style:italic;max-width:70ch}
+
+/* 02 · La propuesta: pasos a la izquierda, navegador fijo a la derecha */
+.recorrido{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(30px,5vw,60px)}
+.pasos{list-style:none}
+.paso{min-height:62vh;display:flex;flex-direction:column;justify-content:center;opacity:.35;transition:opacity .4s}
+.paso.activo{opacity:1}
+.paso .etiqueta{color:var(--tyris)}
+.paso h3{font-size:clamp(26px,2.6vw,34px);margin:10px 0 14px}
+.paso p{color:var(--apagado)}
+.paso p strong{color:var(--texto)}
+.recorrido__fijo{position:sticky;top:120px;height:min(560px,70vh);align-self:start}
+.recorrido__fijo .navegador{inset:0}
+.recorrido__nota{margin-top:14px;font-size:13px;color:var(--apagado);text-align:center}
+@media (max-width:900px){
+  .recorrido{grid-template-columns:1fr}
+  .recorrido__fijo{top:90px;height:56vh;z-index:2;order:-1}
+  .paso{min-height:auto;padding:60px 0 0;opacity:1}
+}
+
+/* 03 · El asistente */
+.asistente{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:clamp(30px,6vw,80px);align-items:center}
+.asistente__movil{position:relative;margin:0 auto;width:min(340px,100%);aspect-ratio:9/19}
+.asistente__movil .movil{width:100%;height:100%}
+.preguntas{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0}
+.preguntas button{background:transparent;border:1px solid rgba(120,176,174,.5);color:var(--tyris);border-radius:30px;padding:10px 16px;font:15px "Brother 1816",sans-serif;cursor:pointer}
+.preguntas button:hover{background:rgba(120,176,174,.12)}
+.datos{list-style:none;display:grid;gap:14px;margin-top:10px}
+.datos li{display:grid;grid-template-columns:28px 1fr;gap:10px;color:var(--apagado)}
+.datos li::before{content:"→";color:var(--dorado)}
+.datos strong{color:var(--texto)}
+@media (max-width:860px){.asistente{grid-template-columns:1fr}}
+
+/* 04 · Cómo está hecho */
+.tabla{border:1px solid var(--linea);border-radius:14px;overflow:hidden}
+.fila{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);gap:16px;padding:16px 22px;border-top:1px solid var(--linea);align-items:center;font-size:15px}
+.fila:first-child{border-top:0;background:var(--fondo-3);font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--apagado)}
+.fila span:nth-child(2){color:var(--coral)}
+.fila span:nth-child(3){color:var(--azul)}
+.fila:first-child span{color:var(--apagado)!important}
+@media (max-width:700px){
+  .fila{grid-template-columns:1fr 1fr;row-gap:4px}
+  .fila span:first-child{grid-column:1/-1;font-weight:700}
+  .fila:first-child{display:none}
+}
+.tecnica{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:40px;list-style:none}
+.tecnica li{background:var(--fondo-2);border:1px solid var(--linea);border-radius:14px;padding:24px}
+.tecnica h3{font-size:20px;margin-bottom:8px}
+.tecnica p{color:var(--apagado);font-size:15px}
+@media (max-width:860px){.tecnica{grid-template-columns:1fr}}
+pre{margin-top:40px;background:#0a0a0a;border:1px solid var(--linea);border-radius:14px;padding:22px;overflow-x:auto;font:14px/1.6 ui-monospace,Consolas,monospace;color:#d9d4bb}
+pre .c{color:#77735f}
+pre .v{color:var(--azul)}
+
+/* 05 · Quién soy */
+.yo{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:clamp(30px,6vw,80px);align-items:center}
+.yo__foto{border-radius:16px;overflow:hidden;aspect-ratio:4/5;border:1px solid var(--linea)}
+.yo__foto img{width:100%;height:100%;object-fit:cover}
+.yo p{color:var(--apagado);margin-top:16px}
+.yo p strong{color:var(--texto)}
+.productos{list-style:none;display:grid;gap:12px;margin-top:28px}
+.productos li{display:grid;grid-template-columns:110px 1fr;gap:16px;padding:14px 0;border-top:1px solid var(--linea);font-size:15px;color:var(--apagado)}
+.productos b{color:var(--texto);font-weight:800;letter-spacing:.02em}
+@media (max-width:860px){.yo{grid-template-columns:1fr}.yo__foto{max-width:320px}}
+
+/* Cierre */
+.cierre{text-align:center;padding:clamp(100px,14vw,170px) 0}
+.cierre h2{font-size:clamp(42px,6.5vw,88px)}
+.cierre h2 span{color:var(--dorado)}
+.cierre p{color:var(--apagado);max-width:56ch;margin:22px auto 0}
+.cierre .botones{justify-content:center}
+.pie{border-top:1px solid var(--linea);padding:28px 0 110px;font-size:13px;color:var(--apagado)}
+.pie .envoltura{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+
+/* Mi versión IA */
+.clon-boton{position:fixed;right:18px;bottom:18px;z-index:90;display:flex;align-items:center;gap:12px;padding:6px 20px 6px 6px;border-radius:40px;background:rgba(23,23,23,.92);backdrop-filter:blur(10px);border:1px solid var(--linea);color:var(--texto);font:15px "Brother 1816",sans-serif;cursor:pointer;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+.clon-boton img{width:46px;height:46px;border-radius:50%;object-fit:cover}
+.clon-boton b{color:var(--dorado);font-weight:700}
+.clon-boton .ia{position:absolute;left:38px;bottom:4px;background:var(--coral);color:#101010;font-size:9px;font-weight:800;border-radius:6px;padding:1px 4px}
+.clon-boton.oculto{display:none}
+.clon-aviso{position:fixed;right:18px;bottom:84px;z-index:90;max-width:290px;background:var(--texto);color:#151515;border-radius:16px 16px 4px 16px;padding:14px 34px 14px 16px;font-size:15px;line-height:1.4;box-shadow:0 14px 40px rgba(0,0,0,.45);cursor:pointer;opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s;pointer-events:none}
+.clon-aviso.visible{opacity:1;transform:none;pointer-events:auto}
+.clon-aviso button{position:absolute;top:6px;right:6px;width:28px;height:28px;border:0;background:none;font-size:18px;cursor:pointer;color:#555}
+.clon{position:fixed;right:18px;bottom:18px;z-index:91;width:min(410px,calc(100vw - 24px));height:min(640px,calc(100dvh - 36px));display:none;flex-direction:column;background:var(--fondo-2);border:1px solid var(--linea);border-radius:20px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.clon.abierto{display:flex}
+.clon__cab{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--linea)}
+.clon__cab img{width:42px;height:42px;border-radius:50%;object-fit:cover}
+.clon__cab small{display:block;color:var(--apagado);font-size:12px}
+.clon__cerrar{margin-left:auto;width:38px;height:38px;border-radius:50%;border:1px solid var(--linea);background:none;color:var(--texto);font-size:18px;cursor:pointer}
+.clon__mensajes{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:88%;padding:11px 14px;border-radius:14px;font-size:15px;line-height:1.5;background:var(--fondo-3);border:1px solid var(--linea);align-self:flex-start;overflow-wrap:anywhere}
+.m--yo{align-self:flex-end;background:var(--texto);color:#151515;border-color:var(--texto)}
+.m a{color:var(--dorado)}
+.m ul{margin:6px 0 0 18px}
+.m--pensando{color:var(--apagado)}
+.clon__sugerencias{display:flex;flex-wrap:wrap;gap:8px}
+.clon__sugerencias button{background:none;border:1px solid rgba(196,171,87,.45);color:var(--dorado);border-radius:20px;padding:7px 12px;font:14px "Brother 1816",sans-serif;cursor:pointer;text-align:left}
+.clon__form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--linea)}
+.clon__form textarea{flex:1;resize:none;height:46px;background:var(--fondo);border:1px solid var(--linea);border-radius:12px;color:var(--texto);padding:11px 13px;font:16px/1.4 "Brother 1816",sans-serif}
+.clon__form button{width:46px;height:46px;border-radius:12px;border:0;background:var(--dorado);color:#151515;font-size:18px;cursor:pointer}
+.clon__aviso{font-size:11px;color:var(--apagado);text-align:center;padding:0 12px 10px}
+@media (max-width:560px){.clon-boton span{display:none}.clon-boton{padding:6px}.clon-aviso{bottom:80px;right:12px;left:12px;max-width:none}}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="salto" href="#contenido">Saltar al contenido</a>
+
+<nav class="nav" aria-label="Capítulos">
+  <a class="nav__logo" href="https://ronaldherrera.es/" aria-label="Ronald Herrera, portfolio"><img src="/tyris/img/ronald-logo.svg" width="739" height="128" alt="Ronald Herrera"></a>
+  <ul>
+    <li><a href="#lo-que-vi">Por qué Tyris</a></li>
+    <li><a href="#propuesta">La propuesta</a></li>
+    <li><a href="#asistente">El asistente</a></li>
+    <li><a href="#quien-soy">Quién soy</a></li>
+  </ul>
+  <a class="nav__cta" href="#hablamos">Hablemos →</a>
+</nav>
+
+<main id="contenido">
+  <section class="portada" data-capitulo="portada">
+    <div class="envoltura portada__rejilla">
+      <div>
+        <p class="etiqueta">Para Tyris — Full Stack Engineer (AI-Driven)</p>
+        <h1><span>No os mando una carta.</span> <span class="azul">Os mando un prototipo que funciona.</span></h1>
+        <p>Pedís a alguien que convierta ideas en <strong>soluciones completas</strong>: frontend, backend, cloud e <strong>IA generativa</strong>. Así que, en lugar de contároslo, he imaginado una portada para Tyris con WaiseChat respondiendo de verdad con vuestra web. Está todo aquí, funcionando.</p>
+        <div class="botones">
+          <a class="boton boton--crema" href="#propuesta">Ver la propuesta</a>
+          <a class="boton" href="#asistente">Probar el asistente</a>
+        </div>
+      </div>
+      <div class="escena" aria-label="Maquetas de la propuesta: la portada en un navegador y el asistente en un móvil">
+        <div class="navegador">
+          <div class="navegador__barra" aria-hidden="true"><i></i><i></i><i></i><span>tyris.tech · propuesta</span></div>
+          <div class="pantalla"><iframe src="/tyris/propuesta/" title="Propuesta de portada para Tyris" loading="eager" tabindex="-1" data-escalar="1280"></iframe></div>
+        </div>
+        <div class="movil">
+          <div class="movil__pantalla"><iframe src="/tyris/propuesta/#chat" title="Asistente de Tyris en el móvil" loading="lazy" tabindex="-1" data-escalar="390"></iframe></div>
+        </div>
+        <p class="flotante" style="left:-4%;top:58%">Hecha <b>a mano</b> para Tyris</p>
+        <p class="flotante" style="left:30%;bottom:2%">WaiseChat <b>respondiendo</b> con vuestra web</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="capitulo" id="lo-que-vi" data-capitulo="lo-que-vi">
+    <div class="envoltura">
+      <div class="capitulo__cab">
+        <div>
+          <p class="etiqueta"><span class="num">01</span>Por qué Tyris</p>
+          <h2>Hacéis lo que a mí me gusta hacer: <em>llevar la tecnología al mundo real.</em></h2>
+        </div>
+        <p>Antes de escribiros me leí vuestra web entera. Esto es lo que me hizo querer estar ahí.</p>
+      </div>
+      <ul class="hallazgos">
+        <li class="hallazgo"><strong>Producto</strong><p>WaiseSuite: seis productos de IA que funcionan juntos o por separado. Es justo la «mentalidad de producto» que pedís en la oferta, y la que intento tener en todo lo que construyo.</p></li>
+        <li class="hallazgo"><strong>Casos reales</strong><p>Fugas de agua con Global Omnium, montaje con Ford, desnutrición infantil con una foto del móvil. IA que resuelve problemas, no demos.</p></li>
+        <li class="hallazgo"><strong>I+D+i</strong><p>Proyectos europeos, Horizon Europe y premios como el Sacyr o el Michelin Innsomnia. Un sitio donde aprender cada día.</p></li>
+        <li class="hallazgo"><strong>De idea a producción</strong><p>«No solo desarrollamos prototipos, los llevamos al entorno real». Lo decís en vuestra web y es como trabajo yo.</p></li>
+        <li class="hallazgo"><strong>Desde 2012</strong><p>Nacisteis en la incubadora de la UPV y lleváis más de diez años creciendo con clientes de industria, agua, salud y movilidad.</p></li>
+        <li class="hallazgo"><strong>Vuestro stack</strong><p>React, Next.js, React Native y Firebase son mi día a día. GCP lo aprendería encantado: Firebase ya me ha llevado medio camino.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="capitulo" id="propuesta" data-capitulo="propuesta">
+    <div class="envoltura">
+      <div class="capitulo__cab">
+        <div>
+          <p class="etiqueta"><span class="num">02</span>La propuesta</p>
+          <h2>Una portada para Tyris, <em>hecha a mano.</em></h2>
+        </div>
+        <p>Vuestro contenido y vuestra marca, en una portada hecha a mano. Baja y la maqueta se va moviendo: también podéis navegarla vosotros.</p>
+      </div>
+      <div class="recorrido">
+        <ol class="pasos">
+          <li class="paso" data-ir="inicio"><p class="etiqueta">Cabecera</p><h3>Un título, y el chat a un clic</h3><p>Un <strong>título claro</strong> que dice lo que sois, y el asistente como llamada a la acción desde el primer segundo. El carrusel se puede pausar y respeta «reducir movimiento».</p></li>
+          <li class="paso" data-ir="tyris-tech"><p class="etiqueta">Contenido</p><h3>Textos que se leen</h3><p>Vuestros mensajes, ordenados para leerse de un vistazo, con una <strong>jerarquía clara</strong> de encabezados que también entiende Google.</p></li>
+          <li class="paso" data-ir="productos"><p class="etiqueta">WaiseSuite</p><h3>Los productos, al frente</h3><p>Cada producto Waise con su lema y una pregunta directa al asistente: <strong>«¿cuál me conviene?»</strong>. La demo vende el producto.</p></li>
+          <li class="paso" data-ir="cifras"><p class="etiqueta">Cifras</p><h3>500+, 2.500+, 10+, 100</h3><p>Vuestras cifras, con una animación que es solo decoración: si alguien pide menos movimiento, <strong>se ven igual</strong>.</p></li>
+          <li class="paso" data-ir="contacto"><p class="etiqueta">Contacto</p><h3>Una respuesta ya, o una persona</h3><p>Datos de contacto claros y el asistente como vía rápida. Imágenes con <strong>texto alternativo</strong>, fuentes servidas desde casa y <strong>privacidad cuidada</strong>.</p></li>
+        </ol>
+        <div class="recorrido__fijo">
+          <div class="navegador">
+            <div class="navegador__barra" aria-hidden="true"><i></i><i></i><i></i><span>tyris.tech · propuesta</span></div>
+            <div class="pantalla"><iframe id="recorrido" src="/tyris/propuesta/" title="Propuesta de portada para Tyris, navegable" loading="lazy" data-escalar="1280"></iframe></div>
+          </div>
+          <p class="recorrido__nota"><a href="/tyris/propuesta/" target="_blank" rel="noopener">Abrir la propuesta a pantalla completa ↗</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="capitulo" id="asistente" data-capitulo="asistente">
+    <div class="envoltura asistente">
+      <div>
+        <p class="etiqueta"><span class="num">03</span>El asistente</p>
+        <h2 style="font-size:clamp(36px,5vw,64px);margin-top:14px">WaiseChat, <span style="color:var(--tyris)">respondiendo con vuestra web.</span></h2>
+        <p style="color:var(--apagado);margin-top:22px">Un WaiseChat de demostración entrenado con lo que publicáis en tyris.tech. No es un guion: es un modelo de lenguaje. Pregúntale lo que quieras, o empieza por aquí:</p>
+        <div class="preguntas">
+          <button type="button">¿Qué diferencia hay entre WaiseChat y WaiseMind?</button>
+          <button type="button">Tengo una fábrica, ¿qué me podéis aportar?</button>
+          <button type="button">¿Cuánto cuesta un chatbot?</button>
+        </div>
+        <ul class="datos">
+          <li><span><strong>Se ha leído vuestra web entera:</strong> servicios, productos Waise, casos, Kit Digital y Kit Consulting, y enlaza la página de donde saca cada dato.</span></li>
+          <li><span><strong>Sabe lo que no sabe:</strong> precios, plazos o contratos los deriva a info@tyris-software.com.</span></li>
+          <li><span><strong>Con límites de gasto</strong> por visitante y por día, y la clave de la API fuera del alcance del navegador.</span></li>
+          <li><span><strong>PHP + la API de Claude</strong>, la misma base que mi propia versión IA. Cambiar a Gemini en GCP o a vuestro WaiseEngine sería cambiar una pieza.</span></li>
+        </ul>
+      </div>
+      <div class="asistente__movil">
+        <div class="movil">
+          <div class="movil__pantalla"><iframe id="chat-movil" src="/tyris/propuesta/#chat" title="Asistente de Tyris, funcionando" loading="lazy" data-escalar="390"></iframe></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="capitulo" id="como" data-capitulo="como">
+    <div class="envoltura">
+      <div class="capitulo__cab">
+        <div>
+          <p class="etiqueta"><span class="num">04</span>Cómo está hecho</p>
+          <h2>Ligero, accesible <em>y fácil de mantener.</em></h2>
+        </div>
+        <p>La portada, en HTML, CSS y JavaScript sin dependencias, para que cargue al instante; el asistente, en PHP con la API de Claude. Con React y Next.js trabajo a diario y lo habría hecho igual de bien: elegí lo más simple para el caso.</p>
+      </div>
+      <ul class="tecnica">
+        <li><h3>Rendimiento</h3><p>Imágenes en WebP a su tamaño, fuentes en el propio servidor y precargadas, cero dependencias externas.</p></li>
+        <li><h3>Accesibilidad</h3><p>Navegable con teclado, foco visible, carrusel con pausa, «reducir movimiento» respetado y textos alternativos descriptivos.</p></li>
+        <li><h3>Privacidad</h3><p>Sin cookies ni llamadas a terceros. El chat explica que guarda las conversaciones 30 días y por qué.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="capitulo" id="quien-soy" data-capitulo="quien-soy">
+    <div class="envoltura yo">
+      <div class="yo__foto"><img src="/tyris/img/ronald.webp" width="640" height="800" alt="Ronald Herrera, con gorra y chaqueta negra, apoyado en su moto" loading="lazy"></div>
+      <div>
+        <p class="etiqueta"><span class="num">05</span>Quién soy</p>
+        <h2 style="font-size:clamp(36px,5vw,64px);margin-top:14px">Soy Ronald. Llevo ideas <span style="color:var(--azul)">hasta producción.</span></h2>
+        <p>Programo desde 2022: <strong>4 años</strong> haciendo productos propios y como freelance con <strong>React, Next.js, React Native, Supabase y Firebase</strong>, de la base de datos al despliegue. También soy diseñador UX/UI, así que cuido tanto la interfaz como el código.</p>
+        <p>Trabajo con IA a diario, como herramienta: las decisiones y la revisión son mías. Lo hago así porque me gusta que lo que construyo se use, no solo que funcione.</p>
+        <ul class="productos">
+          <li><b>Tankily</b><span>Comunidad y herramienta para acuaristas en 8 idiomas. Next.js, Supabase y más de 100 políticas RLS. Usuarios reales.</span></li>
+          <li><b>Fycheo</b><span>SaaS de control horario: app, quiosco de fichaje, panel de RR. HH. y apps nativas con Expo sobre una misma base de datos.</span></li>
+          <li><b>Protop</b><span>Directorio de profesionales de reformas con 1.219 fichas de toda España, presupuestos y reseñas respaldadas por factura.</span></li>
+          <li><b>Mi versión IA</b><span>La de la esquina: chat, voz y avatar 3D que responde por mí. Pregúntale lo que no te cuente esta página.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="cierre" id="hablamos" data-capitulo="hablamos">
+    <div class="envoltura">
+      <p class="etiqueta">Siguiente paso</p>
+      <h2 style="margin-top:16px">¿Lo hablamos <span>15 minutos?</span></h2>
+      <p>Me encantaría contaros cómo lo he hecho y aprender cómo trabajáis vosotros. Desde Santander, en remoto, y con muchas ganas.</p>
+      <div class="botones">
+        <a class="boton boton--crema" href="https://www.linkedin.com/in/ronald-sc-herrera" rel="noopener">Escribirme por LinkedIn</a>
+        <a class="boton" href="https://ronaldherrera.es/contacto" rel="noopener">Contacto</a>
+        <a class="boton" href="/AR-CV/ronald-herrera-cv.pdf" download>Descargar CV</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="pie">
+  <div class="envoltura">
+    <span>Ronald Herrera · <a href="https://ronaldherrera.es/">ronaldherrera.es</a></span>
+    <span>Propuesta no oficial para Tyris. Marca e imágenes de la propuesta: Tyris Tech S.L. Sin cookies ni analítica · <a href="https://ronaldherrera.es/privacidad">Privacidad</a></span>
+  </div>
+</footer>
+
+<p class="clon-aviso" id="clon-aviso" role="status"><span id="clon-aviso-texto"></span><button type="button" id="clon-aviso-cerrar" aria-label="Cerrar el aviso">×</button></p>
+<button class="clon-boton" id="clon-boton" type="button" aria-controls="clon" aria-expanded="false"><img src="/tyris/img/ronald-linkedin.webp" width="192" height="192" alt=""><i class="ia" aria-hidden="true">IA</i><span>Pregúntame <b>lo que quieras</b></span></button>
+
+<section class="clon" id="clon" role="dialog" aria-modal="false" aria-labelledby="clon-titulo">
+  <div class="clon__cab">
+    <img src="/tyris/img/ronald-linkedin.webp" width="192" height="192" alt="">
+    <div><strong id="clon-titulo">Ronald · versión IA</strong><small>Respondo por él (soy una IA)</small></div>
+    <button class="clon__cerrar" type="button" id="clon-cerrar" aria-label="Cerrar">×</button>
+  </div>
+  <div class="clon__mensajes" id="clon-mensajes" aria-live="polite"></div>
+  <form class="clon__form" id="clon-form">
+    <label class="solo-lectores" for="clon-texto">Tu mensaje</label>
+    <textarea id="clon-texto" rows="1" maxlength="1000" placeholder="Pregúntame lo que quieras…" required></textarea>
+    <button type="submit" aria-label="Enviar">➤</button>
+  </form>
+  <p class="clon__aviso">Soy una IA y puedo equivocarme. Ronald lee estas conversaciones. <a href="https://ronaldherrera.es/privacidad">Privacidad</a></p>
+</section>
+
+<script>
+(() => {
+  // Los iframes de las maquetas se pintan a su ancho real (1280 o 390 px) y se escalan al hueco que tienen
+  const escalar = () => document.querySelectorAll('iframe[data-escalar]').forEach(f => {
+    const caja = f.parentElement, ancho = +f.dataset.escalar, k = caja.clientWidth / ancho;
+    f.style.transform = `scale(${k})`;
+    f.style.height = caja.clientHeight / k + 'px';
+  });
+  escalar();
+  new ResizeObserver(escalar).observe(document.body);
+
+  // 02 · Al llegar a cada paso, la maqueta se desplaza a esa parte de la propuesta
+  const recorrido = document.getElementById('recorrido');
+  const pasos = [...document.querySelectorAll('.paso')];
+  const irA = id => {
+    try {
+      const doc = recorrido.contentDocument, destino = doc && (id === 'cifras' ? doc.querySelector('.cifras') : doc.getElementById(id));
+      if (destino) recorrido.contentWindow.scrollTo({ top: destino.getBoundingClientRect().top + recorrido.contentWindow.scrollY - 80, behavior: 'smooth' });
+    } catch { /* la propuesta aún no ha cargado */ }
+  };
+  const obsPasos = new IntersectionObserver(entradas => entradas.forEach(e => {
+    if (!e.isIntersecting) return;
+    pasos.forEach(p => p.classList.toggle('activo', p === e.target));
+    irA(e.target.dataset.ir);
+  }), { rootMargin: '-45% 0px -45% 0px' });
+  pasos.forEach(p => obsPasos.observe(p));
+
+  // 03 · Las preguntas de fuera se le hacen al asistente del móvil
+  const chatMovil = document.getElementById('chat-movil');
+  document.querySelectorAll('.preguntas button').forEach(b => b.addEventListener('click', () => {
+    try { chatMovil.contentWindow.preguntar(b.textContent); } catch {}
+  }));
+
+  // Peso real de la propuesta, medido al cargarla
+  recorrido.addEventListener('load', () => {
+    try {
+      const nav = recorrido.contentWindow.performance.getEntriesByType('navigation')[0];
+      if (nav?.decodedBodySize) document.getElementById('peso-propuesta').textContent = Math.round(nav.decodedBodySize / 1024) + ' KB';
+    } catch {}
+  });
+
+  // Navegación: marca el capítulo que se está viendo
+  const enlaces = [...document.querySelectorAll('.nav ul a')];
+
+  // ---------- Mi versión IA (usa /chat.php, el mismo que en ronaldherrera.es) ----------
+  // Como DeD en el estudio: lo que dice al principio y lo que sugiere sigue al capítulo que se está viendo
+  const TEMAS = {
+    'portada': { aviso: 'Hola, soy la versión IA de Ronald. ¿Te cuento por qué he hecho esto en vez de una carta?', sugerencias: ['¿Por qué un prototipo en vez de una carta?', '¿Cuánto has tardado en hacerlo?', '¿Qué experiencia tienes?'] },
+    'lo-que-vi': { aviso: '¿Quieres saber por qué me he fijado en Tyris y no en otra empresa?', sugerencias: ['¿Por qué Tyris?', '¿Qué producto Waise te gusta más?', '¿Qué aportarías al equipo?'] },
+    'propuesta': { aviso: 'Esta portada la he hecho a mano. Pregúntame cómo la he planteado.', sugerencias: ['¿Cómo has planteado la portada?', '¿La harías en Next.js?', '¿Cuánto has tardado?'] },
+    'asistente': { aviso: 'El chat del móvil funciona de verdad. Pregúntame cómo está hecho por dentro.', sugerencias: ['¿Cómo está hecho el asistente?', '¿Qué te parece WaiseChat?', '¿Has trabajado con Firebase y GCP?'] },
+    'como': { aviso: '¿Dudas técnicas? Pregúntame por el stack o por cómo trabajo con IA.', sugerencias: ['¿Cómo trabajas con IA?', '¿Qué stack dominas?', '¿Cuál es tu proyecto más complejo?'] },
+    'quien-soy': { aviso: '¿Quieres saber algo que no salga aquí? Pregúntame lo que quieras.', sugerencias: ['¿Qué hiciste tú en Fycheo?', '¿Por qué quieres trabajar en Tyris?', '¿Cuándo podrías incorporarte?'] },
+    'hablamos': { aviso: 'Si te encajo, déjame tu contacto y se lo paso al Ronald de verdad.', sugerencias: ['Quiero hablar con Ronald', '¿Trabajarías en remoto desde Santander?', '¿Cuándo podrías incorporarte?'] },
+  };
+  const SALUDO = 'Hola, soy Ronald… bueno, mi versión IA. He hecho esta página para Tyris y me sé todo lo que hay en ella, además de mi CV y mis proyectos. Pregúntame lo que quieras.';
+  const boton = document.getElementById('clon-boton'), panel = document.getElementById('clon');
+  const aviso = document.getElementById('clon-aviso'), avisoTexto = document.getElementById('clon-aviso-texto');
+  const lista = document.getElementById('clon-mensajes'), form = document.getElementById('clon-form'), campo = document.getElementById('clon-texto');
+  const id = crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (c ^ Math.random() * 16 >> c / 4).toString(16));
+  const historial = [];   // solo lo que se envía al servidor: empieza por el visitante
+  let tema = 'portada', avisosCerrados = false, ocupado = false, escrito = false, temporizadorAviso = null;
+
+  const escapar = t => t.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const formatear = texto => {
+    let h = escapar(texto)
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\[([^\]]+)\]\(((?:https:\/\/|\/)[^)\s]*)\)/g, (_, t, url) => `<a href="${url.startsWith('/') ? 'https://ronaldherrera.es' + url : url}" target="_blank" rel="noopener">${t}</a>`);
+    h = h.replace(/(?:^|\n)((?:[-•] .+(?:\n|$))+)/g, (_, b) => '<ul>' + b.trim().split('\n').map(l => '<li>' + l.replace(/^[-•] /, '') + '</li>').join('') + '</ul>');
+    return h.replace(/\n/g, '<br>');
+  };
+  const pintar = (texto, yo) => {
+    const d = document.createElement('div');
+    d.className = 'm' + (yo ? ' m--yo' : '');
+    if (yo) d.textContent = texto; else d.innerHTML = formatear(texto);
+    lista.appendChild(d); lista.scrollTop = lista.scrollHeight;
+    return d;
+  };
+  const sugerir = opciones => {
+    lista.querySelector('.clon__sugerencias')?.remove();
+    if (!opciones?.length) return;
+    const caja = document.createElement('div');
+    caja.className = 'clon__sugerencias';
+    opciones.forEach(o => { const b = document.createElement('button'); b.type = 'button'; b.textContent = o; caja.appendChild(b); });
+    lista.appendChild(caja); lista.scrollTop = lista.scrollHeight;
+  };
+
+  const abrir = () => {
+    aviso.classList.remove('visible');
+    panel.classList.add('abierto'); boton.classList.add('oculto'); boton.setAttribute('aria-expanded', true);
+    if (!lista.children.length) { pintar(SALUDO); sugerir(TEMAS[tema].sugerencias); }
+    else if (!escrito) sugerir(TEMAS[tema].sugerencias);
+    if (!matchMedia('(max-width: 560px)').matches) campo.focus();
+  };
+  const cerrar = () => { panel.classList.remove('abierto'); boton.classList.remove('oculto'); boton.setAttribute('aria-expanded', false); boton.focus(); };
+  boton.addEventListener('click', abrir);
+  document.getElementById('clon-cerrar').addEventListener('click', cerrar);
+  addEventListener('keydown', e => { if (e.key === 'Escape' && panel.classList.contains('abierto')) cerrar(); });
+  avisoTexto.addEventListener('click', abrir);
+  document.getElementById('clon-aviso-cerrar').addEventListener('click', e => { e.stopPropagation(); avisosCerrados = true; aviso.classList.remove('visible'); });
+
+  // Capítulo visible: cambia el aviso (si no lo han cerrado ni han empezado a hablar) y las sugerencias
+  const obsCapitulos = new IntersectionObserver(entradas => entradas.forEach(e => {
+    if (!e.isIntersecting) return;
+    const nuevo = e.target.dataset.capitulo;
+    enlaces.forEach(a => a.classList.toggle('actual', a.getAttribute('href') === '#' + nuevo));
+    if (nuevo === tema) return;
+    tema = nuevo;
+    if (panel.classList.contains('abierto')) { if (!escrito) sugerir(TEMAS[tema].sugerencias); return; }
+    aviso.classList.remove('visible');
+    clearTimeout(temporizadorAviso);
+    if (avisosCerrados || escrito) return;
+    // Se espera un momento para no cambiar de tema a mitad de un scroll
+    temporizadorAviso = setTimeout(() => { avisoTexto.textContent = TEMAS[tema].aviso; aviso.classList.add('visible'); }, 1400);
+  }), { rootMargin: '-40% 0px -55% 0px' });
+  document.querySelectorAll('[data-capitulo]').forEach(s => obsCapitulos.observe(s));
+  temporizadorAviso = setTimeout(() => { if (!avisosCerrados && !panel.classList.contains('abierto')) { avisoTexto.textContent = TEMAS.portada.aviso; aviso.classList.add('visible'); } }, 2500);
+
+  async function enviar(texto) {
+    texto = texto.trim();
+    if (!texto || ocupado) return;
+    ocupado = true; escrito = true;
+    sugerir([]);
+    pintar(texto, true);
+    historial.push({ rol: 'visitante', texto });
+    const pensando = pintar('Escribiendo…'); pensando.classList.add('m--pensando');
+    let json = null;
+    try {
+      const r = await fetch('/chat.php', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, mensajes: historial, pagina: '/tyris · ' + tema, proyecto: 'Propuesta para Tyris', ficha: 'tyris' }),
+      });
+      json = await r.json();
+    } catch { /* sin servidor (vista local) o sin conexión */ }
+    pensando.remove();
+    const respuesta = json?.respuesta || 'Se me ha cruzado un cable y ahora no puedo responder. Escríbeme por [LinkedIn](https://www.linkedin.com/in/ronald-sc-herrera) y te contesto yo en persona.';
+    pintar(respuesta);
+    historial.push({ rol: 'asistente', texto: respuesta });
+    sugerir(Array.isArray(json?.sugerencias) ? json.sugerencias.slice(0, 3) : []);
+    ocupado = false;
+  }
+  form.addEventListener('submit', e => { e.preventDefault(); const t = campo.value; campo.value = ''; enviar(t); });
+  campo.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); } });
+  lista.addEventListener('click', e => { const b = e.target.closest('.clon__sugerencias button'); if (b) enviar(b.textContent); });
+})();
+</script>
+</body>
+</html>

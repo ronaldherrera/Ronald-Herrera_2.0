@@ -9,6 +9,8 @@ use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
 use Anthropic\Core\Implementation\ApiCallInfo;
 use Anthropic\Core\Util;
+use Anthropic\Organization\ConcurrentMembershipChangeException;
+use Anthropic\Organization\Users\CannotRemoveLastMemberException;
 use Anthropic\Organization\Users\OrganizationUser;
 use Anthropic\Organization\Users\UserListParams;
 use Anthropic\Organization\Users\UserRemoveResponse;
@@ -16,6 +18,7 @@ use Anthropic\Organization\Users\UserUpdateParams;
 use Anthropic\Organization\Users\UserUpdateParams\Role;
 use Anthropic\Page;
 use Anthropic\RequestOptions;
+use Anthropic\SandboxEgressRestrictedException;
 use Anthropic\ServiceContracts\Organization\UsersRawContract;
 
 /**
@@ -69,6 +72,7 @@ final class UsersRawService implements UsersRawContract
      *
      * @return BaseResponse<OrganizationUser>
      *
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function update(
@@ -150,6 +154,9 @@ final class UsersRawService implements UsersRawContract
      *
      * @return BaseResponse<UserRemoveResponse>
      *
+     * @throws CannotRemoveLastMemberException
+     * @throws SandboxEgressRestrictedException
+     * @throws ConcurrentMembershipChangeException
      * @throws APIException
      */
     public function remove(

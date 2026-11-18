@@ -52,6 +52,7 @@ use Anthropic\Core\Contracts\BaseModel;
  *   models?: list<string>|null,
  *   order?: null|AnalyticsUsageCostSortOrder|value-of<AnalyticsUsageCostSortOrder>,
  *   orderBy?: null|BetaAnalyticsUsageOrderBy|value-of<BetaAnalyticsUsageOrderBy>,
+ *   organizationIDs?: list<string>|null,
  *   page?: string|null,
  *   products?: list<AnalyticsUsageCostProductFilter|value-of<AnalyticsUsageCostProductFilter>>|null,
  *   rbacGroupIDs?: list<string>|null,
@@ -94,7 +95,7 @@ final class UsageListParams implements BaseModel
     public ?array $actorTypes;
 
     /**
-     * Filter to usage incurred by sessions of specific Claude Managed Agents agents. Use `group_by[]=agent_id` to break out per-agent values. Claude Developer Platform organizations only.
+     * Filter to usage incurred by sessions of specific Claude Managed Agents agents. Use `group_by[]=agent_id` to break out per-agent values. Claude Platform organizations only.
      *
      * @var list<string>|null $agentIDs
      */
@@ -102,7 +103,7 @@ final class UsageListParams implements BaseModel
     public ?array $agentIDs;
 
     /**
-     * Filter to usage authenticated by specific API keys, by tagged API key ID (`apikey_...`), whichever identity the usage is attributed to. Include an empty entry (`api_key_ids[]=`) to also match usage that no API key authenticated. Use `group_by[]=api_key_id` to break out per-key values; usage without a key has a null `api_key_id`. Claude Developer Platform organizations only.
+     * Filter to usage authenticated by specific API keys, by tagged API key ID (`apikey_...`), whichever identity the usage is attributed to. Include an empty entry (`api_key_ids[]=`) to also match usage that no API key authenticated. Use `group_by[]=api_key_id` to break out per-key values; usage without a key has a null `api_key_id`. Claude Platform organizations only.
      *
      * @var list<string>|null $apiKeyIDs
      */
@@ -110,7 +111,7 @@ final class UsageListParams implements BaseModel
     public ?array $apiKeyIDs;
 
     /**
-     * Filter to Claude Tag (Claude in Slack) usage in specific spend categories. Usage with no category never matches. `dm` usage is reported under the user's product rather than `claude_tag`, so combining this filter with `products[]=claude_tag` excludes it. Use `group_by[]=claude_tag_category` to break out per-category values.
+     * Filter to Claude Tag (Claude in Slack) usage in specific spend categories. Usage with no category never matches. Use `group_by[]=claude_tag_category` to break out per-category values.
      *
      * @var list<value-of<AnalyticsClaudeTagCategory>>|null $claudeTagCategories
      */
@@ -134,7 +135,7 @@ final class UsageListParams implements BaseModel
     public ?array $contextWindows;
 
     /**
-     * Filter to usage incurred by Claude Managed Agents sessions that specific deployments started. Use `group_by[]=deployment_id` to break out per-deployment values. Claude Developer Platform organizations only.
+     * Filter to usage incurred by Claude Managed Agents sessions that specific deployments started. Use `group_by[]=deployment_id` to break out per-deployment values. Claude Platform organizations only.
      *
      * @var list<string>|null $deploymentIDs
      */
@@ -148,7 +149,7 @@ final class UsageListParams implements BaseModel
     public ?\DateTimeInterface $endingAt;
 
     /**
-     * Filter to usage incurred by Claude Managed Agents sessions that ran in specific environments. Use `group_by[]=environment_id` to break out per-environment values. Claude Developer Platform organizations only.
+     * Filter to usage incurred by Claude Managed Agents sessions that ran in specific environments. Use `group_by[]=environment_id` to break out per-environment values. Claude Platform organizations only.
      *
      * @var list<string>|null $environmentIDs
      */
@@ -208,6 +209,14 @@ final class UsageListParams implements BaseModel
     public ?string $orderBy;
 
     /**
+     * Filter a parent organization's report to specific child organizations, by organization UUID or `org_` ID; an ID that is not one of its child organizations matches nothing. Requires an API key created at the parent organization level. Use `group_by[]=organization_id` to break out per-organization values.
+     *
+     * @var list<string>|null $organizationIDs
+     */
+    #[Optional(list: 'string', nullable: true)]
+    public ?array $organizationIDs;
+
+    /**
      * Opaque cursor from a previous response's `next_page` field.
      */
     #[Optional(nullable: true)]
@@ -230,7 +239,7 @@ final class UsageListParams implements BaseModel
     public ?array $rbacGroupIDs;
 
     /**
-     * Filter to specific service tiers. Use `group_by[]=service_tier` to break out per-tier values. Claude Developer Platform organizations only; matches nothing for a Claude Enterprise organization.
+     * Filter to specific service tiers. Use `group_by[]=service_tier` to break out per-tier values. Claude Platform organizations only; matches nothing for a Claude Enterprise organization.
      *
      * @var list<value-of<AnalyticsServiceTier>>|null $serviceTiers
      */
@@ -238,7 +247,7 @@ final class UsageListParams implements BaseModel
     public ?array $serviceTiers;
 
     /**
-     * Filter to usage incurred by specific Claude Managed Agents sessions, by tagged session ID (`sesn_...`). Use `group_by[]=session_id` to break out per-session values. Claude Developer Platform organizations only.
+     * Filter to usage incurred by specific Claude Managed Agents sessions, by tagged session ID (`sesn_...`). Use `group_by[]=session_id` to break out per-session values. Claude Platform organizations only.
      *
      * @var list<string>|null $sessionIDs
      */
@@ -270,7 +279,7 @@ final class UsageListParams implements BaseModel
     public ?string $timeBucketWidth;
 
     /**
-     * Filter to usage attributed to specific user profiles, by tagged user profile ID (`uprof_...`). Use `group_by[]=user_profile_id` to break out per-profile values. Claude Developer Platform organizations only.
+     * Filter to usage attributed to specific user profiles, by tagged user profile ID (`uprof_...`). Use `group_by[]=user_profile_id` to break out per-profile values. Claude Platform organizations only.
      *
      * @var list<string>|null $userProfileIDs
      */
@@ -278,7 +287,7 @@ final class UsageListParams implements BaseModel
     public ?array $userProfileIDs;
 
     /**
-     * Filter to usage in specific workspaces, by tagged workspace ID (`wrkspc_...`). Use `group_by[]=workspace_id` to break out per-workspace values. Claude Developer Platform organizations only; matches nothing for a Claude Enterprise organization.
+     * Filter to usage in specific workspaces, by tagged workspace ID (`wrkspc_...`). Use `group_by[]=workspace_id` to break out per-workspace values. Claude Platform organizations only; matches nothing for a Claude Enterprise organization.
      *
      * @var list<string>|null $workspaceIDs
      */
@@ -331,6 +340,7 @@ final class UsageListParams implements BaseModel
      * @param list<string>|null $models
      * @param AnalyticsUsageCostSortOrder|value-of<AnalyticsUsageCostSortOrder>|null $order
      * @param BetaAnalyticsUsageOrderBy|value-of<BetaAnalyticsUsageOrderBy>|null $orderBy
+     * @param list<string>|null $organizationIDs
      * @param list<AnalyticsUsageCostProductFilter|value-of<AnalyticsUsageCostProductFilter>>|null $products
      * @param list<string>|null $rbacGroupIDs
      * @param list<AnalyticsServiceTier|value-of<AnalyticsServiceTier>>|null $serviceTiers
@@ -361,6 +371,7 @@ final class UsageListParams implements BaseModel
         ?array $models = null,
         AnalyticsUsageCostSortOrder|string|null $order = null,
         BetaAnalyticsUsageOrderBy|string|null $orderBy = null,
+        ?array $organizationIDs = null,
         ?string $page = null,
         ?array $products = null,
         ?array $rbacGroupIDs = null,
@@ -394,6 +405,7 @@ final class UsageListParams implements BaseModel
         null !== $models && $self['models'] = $models;
         null !== $order && $self['order'] = $order;
         null !== $orderBy && $self['orderBy'] = $orderBy;
+        null !== $organizationIDs && $self['organizationIDs'] = $organizationIDs;
         null !== $page && $self['page'] = $page;
         null !== $products && $self['products'] = $products;
         null !== $rbacGroupIDs && $self['rbacGroupIDs'] = $rbacGroupIDs;
@@ -447,7 +459,7 @@ final class UsageListParams implements BaseModel
     }
 
     /**
-     * Filter to usage incurred by sessions of specific Claude Managed Agents agents. Use `group_by[]=agent_id` to break out per-agent values. Claude Developer Platform organizations only.
+     * Filter to usage incurred by sessions of specific Claude Managed Agents agents. Use `group_by[]=agent_id` to break out per-agent values. Claude Platform organizations only.
      *
      * @param list<string>|null $agentIDs
      */
@@ -460,7 +472,7 @@ final class UsageListParams implements BaseModel
     }
 
     /**
-     * Filter to usage authenticated by specific API keys, by tagged API key ID (`apikey_...`), whichever identity the usage is attributed to. Include an empty entry (`api_key_ids[]=`) to also match usage that no API key authenticated. Use `group_by[]=api_key_id` to break out per-key values; usage without a key has a null `api_key_id`. Claude Developer Platform organizations only.
+     * Filter to usage authenticated by specific API keys, by tagged API key ID (`apikey_...`), whichever identity the usage is attributed to. Include an empty entry (`api_key_ids[]=`) to also match usage that no API key authenticated. Use `group_by[]=api_key_id` to break out per-key values; usage without a key has a null `api_key_id`. Claude Platform organizations only.
      *
      * @param list<string>|null $apiKeyIDs
      */
@@ -473,7 +485,7 @@ final class UsageListParams implements BaseModel
     }
 
     /**
-     * Filter to Claude Tag (Claude in Slack) usage in specific spend categories. Usage with no category never matches. `dm` usage is reported under the user's product rather than `claude_tag`, so combining this filter with `products[]=claude_tag` excludes it. Use `group_by[]=claude_tag_category` to break out per-category values.
+     * Filter to Claude Tag (Claude in Slack) usage in specific spend categories. Usage with no category never matches. Use `group_by[]=claude_tag_category` to break out per-category values.
      *
      * @param list<AnalyticsClaudeTagCategory|value-of<AnalyticsClaudeTagCategory>>|null $claudeTagCategories
      */
@@ -512,7 +524,7 @@ final class UsageListParams implements BaseModel
     }
 
     /**
-     * Filter to usage incurred by Claude Managed Agents sessions that specific deployments started. Use `group_by[]=deployment_id` to break out per-deployment values. Claude Developer Platform organizations only.
+     * Filter to usage incurred by Claude Managed Agents sessions that specific deployments started. Use `group_by[]=deployment_id` to break out per-deployment values. Claude Platform organizations only.
      *
      * @param list<string>|null $deploymentIDs
      */
@@ -536,7 +548,7 @@ final class UsageListParams implements BaseModel
     }
 
     /**
-     * Filter to usage incurred by Claude Managed Agents sessions that ran in specific environments. Use `group_by[]=environment_id` to break out per-environment values. Claude Developer Platform organizations only.
+     * Filter to usage incurred by Claude Managed Agents sessions that ran in specific environments. Use `group_by[]=environment_id` to break out per-environment values. Claude Platform organizations only.
      *
      * @param list<string>|null $environmentIDs
      */
@@ -636,6 +648,19 @@ final class UsageListParams implements BaseModel
     }
 
     /**
+     * Filter a parent organization's report to specific child organizations, by organization UUID or `org_` ID; an ID that is not one of its child organizations matches nothing. Requires an API key created at the parent organization level. Use `group_by[]=organization_id` to break out per-organization values.
+     *
+     * @param list<string>|null $organizationIDs
+     */
+    public function withOrganizationIDs(?array $organizationIDs): self
+    {
+        $self = clone $this;
+        $self['organizationIDs'] = $organizationIDs;
+
+        return $self;
+    }
+
+    /**
      * Opaque cursor from a previous response's `next_page` field.
      */
     public function withPage(?string $page): self
@@ -673,7 +698,7 @@ final class UsageListParams implements BaseModel
     }
 
     /**
-     * Filter to specific service tiers. Use `group_by[]=service_tier` to break out per-tier values. Claude Developer Platform organizations only; matches nothing for a Claude Enterprise organization.
+     * Filter to specific service tiers. Use `group_by[]=service_tier` to break out per-tier values. Claude Platform organizations only; matches nothing for a Claude Enterprise organization.
      *
      * @param list<AnalyticsServiceTier|value-of<AnalyticsServiceTier>>|null $serviceTiers
      */
@@ -686,7 +711,7 @@ final class UsageListParams implements BaseModel
     }
 
     /**
-     * Filter to usage incurred by specific Claude Managed Agents sessions, by tagged session ID (`sesn_...`). Use `group_by[]=session_id` to break out per-session values. Claude Developer Platform organizations only.
+     * Filter to usage incurred by specific Claude Managed Agents sessions, by tagged session ID (`sesn_...`). Use `group_by[]=session_id` to break out per-session values. Claude Platform organizations only.
      *
      * @param list<string>|null $sessionIDs
      */
@@ -739,7 +764,7 @@ final class UsageListParams implements BaseModel
     }
 
     /**
-     * Filter to usage attributed to specific user profiles, by tagged user profile ID (`uprof_...`). Use `group_by[]=user_profile_id` to break out per-profile values. Claude Developer Platform organizations only.
+     * Filter to usage attributed to specific user profiles, by tagged user profile ID (`uprof_...`). Use `group_by[]=user_profile_id` to break out per-profile values. Claude Platform organizations only.
      *
      * @param list<string>|null $userProfileIDs
      */
@@ -752,7 +777,7 @@ final class UsageListParams implements BaseModel
     }
 
     /**
-     * Filter to usage in specific workspaces, by tagged workspace ID (`wrkspc_...`). Use `group_by[]=workspace_id` to break out per-workspace values. Claude Developer Platform organizations only; matches nothing for a Claude Enterprise organization.
+     * Filter to usage in specific workspaces, by tagged workspace ID (`wrkspc_...`). Use `group_by[]=workspace_id` to break out per-workspace values. Claude Platform organizations only; matches nothing for a Claude Enterprise organization.
      *
      * @param list<string>|null $workspaceIDs
      */

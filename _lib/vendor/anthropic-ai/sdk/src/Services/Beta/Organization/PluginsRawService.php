@@ -5,15 +5,23 @@ declare(strict_types=1);
 namespace Anthropic\Services\Beta\Organization;
 
 use Anthropic\Beta\AnthropicBeta;
+use Anthropic\Beta\BetaUnsupportedCharsetException;
 use Anthropic\Beta\Organization\Plugins\DeletedPlugin;
 use Anthropic\Beta\Organization\Plugins\Plugin;
 use Anthropic\Beta\Organization\Plugins\PluginCreateParams;
 use Anthropic\Beta\Organization\Plugins\PluginDeleteParams;
 use Anthropic\Beta\Organization\Plugins\PluginListParams;
 use Anthropic\Beta\Organization\Plugins\PluginListParams\OwnerType;
+use Anthropic\Beta\Organization\Plugins\PluginNameTakenException;
 use Anthropic\Beta\Organization\Plugins\PluginRetrieveParams;
 use Anthropic\Beta\Organization\Plugins\PluginUpdateParams;
+use Anthropic\Beta\Organization\Plugins\RegistrationPendingException;
+use Anthropic\Beta\Organization\Plugins\ScanFailedException;
+use Anthropic\Beta\Organization\Plugins\ScanPendingException;
+use Anthropic\Beta\Organization\Plugins\SkillNameTakenException;
 use Anthropic\Client;
+use Anthropic\CMEKKeyDisabledException;
+use Anthropic\CMEKKeyNetworkBlockedException;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
 use Anthropic\Core\FileParam;
@@ -53,10 +61,9 @@ final class PluginsRawService implements PluginsRawContract
      * returns a 409 with `error_code` `plugin_name_taken` and, when a Plugin holds it,
      * that Plugin's ID in `details.plugin_id`. A Plugin going into the organization's
      * library marketplace is also refused with a 409 when one of its skills has the name of
-     * an organization skill (a skill an administrator uploaded for the whole organization
-     * in claude.ai): `error_code` `skill_name_taken`, with that name in
-     * `details.skill_name`; rename the skill, or remove the organization skill in
-     * claude.ai. A 503 with `error_code`
+     * an organization skill that this API does not list: `error_code`
+     * `skill_name_taken`, with that name in `details.skill_name`; rename the skill, or
+     * remove the organization skill in claude.ai. A 503 with `error_code`
      * `registration_pending` means the Plugin and its version were stored (their IDs are
      * in `details`) but are not yet usable in claude.ai: do not retry the create (the
      * retry would return `plugin_name_taken`); create a version on the stored Plugin
@@ -79,6 +86,12 @@ final class PluginsRawService implements PluginsRawContract
      *
      * @return BaseResponse<Plugin>
      *
+     * @throws CMEKKeyDisabledException
+     * @throws CMEKKeyNetworkBlockedException
+     * @throws BetaUnsupportedCharsetException
+     * @throws PluginNameTakenException
+     * @throws SkillNameTakenException
+     * @throws RegistrationPendingException
      * @throws APIException
      */
     public function create(
@@ -185,8 +198,11 @@ final class PluginsRawService implements PluginsRawContract
      *
      * Change which stored version of an organization-owned Plugin is served to members,
      * for example to roll back to an earlier one. This pins the served version: later
-     * uploads are stored but no longer change what is served, and pinning cannot currently
-     * be undone, here or in claude.ai.
+     * uploads through this API are stored but no longer change what is served, and pinning
+     * cannot currently be undone, here or in claude.ai.
+     *
+     * A version from claude.ai might still change what is served: see [Versions and the served version](/docs/en/manage-claude/plugins-api#versions-and-the-served-version)
+     * in the Plugins API guide.
      *
      * Pass the version as `served_version_id`: an earlier one to roll back, a later one to
      * start serving a version that was stored without being served, or the one already
@@ -200,10 +216,9 @@ final class PluginsRawService implements PluginsRawContract
      * cannot be read at that moment, the request fails with a retryable 503 instead.
      * When the Plugin is in the organization's
      * library marketplace, a version other than the one served is also refused with a 409
-     * when one of its skills has a name that an organization skill (one an administrator
-     * uploaded for the whole organization in claude.ai) has since taken: `error_code`
-     * `skill_name_taken`, with that name in `details.skill_name`. A member-owned Plugin
-     * cannot be updated here (403).
+     * when an organization skill that this API does not list has since taken the name of
+     * one of its skills: `error_code` `skill_name_taken`, with that name in
+     * `details.skill_name`. A member-owned Plugin cannot be updated here (403).
      *
      * This endpoint does not write installation settings; they are written at
      * `/v1/organizations/plugins/{plugin_id}/installation_settings/{target}`.
@@ -221,6 +236,11 @@ final class PluginsRawService implements PluginsRawContract
      *
      * @return BaseResponse<Plugin>
      *
+     * @throws CMEKKeyDisabledException
+     * @throws CMEKKeyNetworkBlockedException
+     * @throws ScanFailedException
+     * @throws ScanPendingException
+     * @throws SkillNameTakenException
      * @throws APIException
      */
     public function update(
@@ -368,7 +388,9 @@ final class PluginsRawService implements PluginsRawContract
      *
      * Permanently delete a Plugin and every version it holds, exactly as when an
      * administrator deletes it in claude.ai. The Plugin may belong to the organization or
-     * to a member, including a member who has since left the organization.
+     * to a member, including a member who has since left the organization. Do not delete a
+     * Plugin only because your pipeline did not create it: a member or an administrator
+     * might have added it in claude.ai.
      *
      * An organization-owned Plugin's installation settings go with it; a member-owned
      * Plugin's shares are withdrawn and its owner no longer has it.
@@ -391,6 +413,7 @@ final class PluginsRawService implements PluginsRawContract
      *
      * @return BaseResponse<DeletedPlugin>
      *
+     * @throws CMEKKeyDisabledException
      * @throws APIException
      */
     public function delete(

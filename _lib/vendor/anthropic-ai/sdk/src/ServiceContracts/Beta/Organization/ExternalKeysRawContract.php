@@ -12,8 +12,11 @@ use Anthropic\Beta\Organization\ExternalKeys\ExternalKeyUpdateParams;
 use Anthropic\Beta\Organization\ExternalKeys\ExternalKeyValidateResponse;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
+use Anthropic\Organization\ExternalKeys\ExternalKeyInWorkspacePolicyException;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
+use Anthropic\SandboxEgressRestrictedException;
+use Anthropic\UserProfiles\UserProfileNotFoundException;
 
 /**
  * @phpstan-import-type RequestOpts from \Anthropic\RequestOptions
@@ -28,6 +31,8 @@ interface ExternalKeysRawContract
      *
      * @return BaseResponse<ExternalKey>
      *
+     * @throws UserProfileNotFoundException
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function create(
@@ -59,6 +64,8 @@ interface ExternalKeysRawContract
      *
      * @return BaseResponse<ExternalKey>
      *
+     * @throws ExternalKeyInWorkspacePolicyException
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function update(
@@ -90,6 +97,8 @@ interface ExternalKeysRawContract
      *
      * @return BaseResponse<ExternalKeyDeleteResponse>
      *
+     * @throws ExternalKeyInWorkspacePolicyException
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function delete(
@@ -105,6 +114,7 @@ interface ExternalKeysRawContract
      *
      * @return BaseResponse<ExternalKeyValidateResponse>
      *
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function validate(

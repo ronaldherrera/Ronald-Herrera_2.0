@@ -95,13 +95,13 @@ final class Client extends \Anthropic\Client
                 );
             }
 
-            $locationUrl = "https://claude.googleapis.com/v1/projects/{$project}/locations/{$location}";
+            $locationUrl = 'https://claude.googleapis.com'.Util::parsePath(['/v1/projects/%1$s/locations/%2$s', $project, $location]);
             $this->organizationBaseUrl = "{$locationUrl}/claudeOrganization/invoke";
             // Without a workspace ID only organization routes are reachable;
             // buildRequest() rejects every other route before it is sent.
             $baseUrl = null === $workspaceId
                 ? $this->organizationBaseUrl
-                : "{$locationUrl}/workspaces/{$workspaceId}/invoke";
+                : $locationUrl.Util::parsePath(['/workspaces/%1$s/invoke', $workspaceId]);
         }
 
         // Pass '' for apiKey to suppress ANTHROPIC_API_KEY,

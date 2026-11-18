@@ -10,13 +10,16 @@ use Anthropic\Beta\Organization\SpendLimits\SpendLimitDeleteResponse;
 use Anthropic\Beta\Organization\SpendLimits\SpendLimitListParams\ScopeType;
 use Anthropic\Beta\Organization\SpendLimits\SpendLimitOrganizationScope;
 use Anthropic\Beta\Organization\SpendLimits\SpendLimitPeriod;
+use Anthropic\Beta\Organization\SpendLimits\SpendLimitsAdminAPIWritesNotEnabledException;
 use Anthropic\Beta\Organization\SpendLimits\SpendLimitUserScope;
 use Anthropic\Beta\Organization\SpendLimits\SpendLimitWorkspaceScope;
 use Anthropic\Client;
 use Anthropic\Core\Exceptions\APIException;
 use Anthropic\Core\Util;
+use Anthropic\OrganizationTypeNotSupportedException;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
+use Anthropic\SandboxEgressRestrictedException;
 use Anthropic\ServiceContracts\Beta\Organization\SpendLimitsContract;
 use Anthropic\Services\Beta\Organization\SpendLimits\EffectiveService;
 use Anthropic\Services\Beta\Organization\SpendLimits\IncreaseRequestsService;
@@ -60,6 +63,7 @@ final class SpendLimitsService implements SpendLimitsContract
      * @param string $spendLimitID ID of the Spend Limit.
      * @param RequestOpts|null $requestOptions
      *
+     * @throws SpendLimitsAdminAPIWritesNotEnabledException
      * @throws APIException
      */
     public function retrieve(
@@ -93,6 +97,7 @@ final class SpendLimitsService implements SpendLimitsContract
      *
      * @return PageCursor<SpendLimit>
      *
+     * @throws OrganizationTypeNotSupportedException
      * @throws APIException
      */
     public function list(
@@ -134,6 +139,8 @@ final class SpendLimitsService implements SpendLimitsContract
      * @param string $spendLimitID ID of the Spend Limit.
      * @param RequestOpts|null $requestOptions
      *
+     * @throws SandboxEgressRestrictedException
+     * @throws SpendLimitsAdminAPIWritesNotEnabledException
      * @throws APIException
      */
     public function delete(
@@ -165,6 +172,8 @@ final class SpendLimitsService implements SpendLimitsContract
      * @param list<string|AnthropicBeta|value-of<AnthropicBeta>> $betas Header param: Optional header to specify the beta version(s) you want to use.
      * @param RequestOpts|null $requestOptions
      *
+     * @throws SandboxEgressRestrictedException
+     * @throws SpendLimitsAdminAPIWritesNotEnabledException
      * @throws APIException
      */
     public function set(
@@ -181,6 +190,7 @@ final class SpendLimitsService implements SpendLimitsContract
                 'period' => $period,
                 'betas' => $betas,
             ],
+            except: ['amount'],
         );
 
         // @phpstan-ignore-next-line argument.type

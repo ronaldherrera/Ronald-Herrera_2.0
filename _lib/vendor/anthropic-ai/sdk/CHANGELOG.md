@@ -1,5 +1,191 @@
 # Changelog
 
+## [1.10.0](https://github.com/anthropics/anthropic-sdk-php/compare/v1.9.0...v1.10.0) (2026-11-17)
+
+### Features
+
+* **api:** add beta support for the billing_policy request parameter
+* **api:** add contract_spend_limit_reached error code to messages
+* **api:** add error codes for linked billing refusals
+* **api:** add the user_profile_billing_not_authorized error code
+* **api:** add webhook events for external key failure and recovery
+
+
+### Bug Fixes
+
+* **client:** send a null inside an array wherever the API takes one
+
+  If your code puts `null` in an array to mean "not given", leave that key out instead. Where the API takes a `null`, it is now sent, and on an update it clears the field. A required argument that takes `null`, such as `amount` of `beta->organization->spendLimits->set`, now sends it too.
+
+  Arrays keyed by the API's names, such as `input_schema`, are now converted the same way as arrays keyed by the SDK's names.
+
+* **client:** send an array's API property names when one of its values is null
+* **types:** keep deprecated model aliases and the types nested under them working
+
+
+### Chores
+
+* **api:** rename error data models, deprecating the old names
+* **docs:** clarify which AWS KMS keys a workspace can use on Claude Platform on AWS
+* **docs:** clarify which credential work get, update and list accept
+* **docs:** clarify which uploads a plugin pin holds back
+* **docs:** note that a plugin scan's reason also covers errored scans
+
+  `content_scan.reason` on an errored scan now says why there is no verdict. It is not a security finding, so code that treats any `reason` as a concern should also check `status`.
+
+
+### Documentation
+
+* name each SDK's own types in rename deprecations
+
+## [1.9.0](https://github.com/anthropics/anthropic-sdk-php/compare/v1.8.0...v1.9.0) (2026-11-16)
+
+### Features
+
+* **api:** add source and error codes to the RBAC Role read endpoints
+* **api:** add Update Bundle, which sets a Claude Tag Bundle's instructions, and return instructions on Bundle
+
+
+### Bug Fixes
+
+* **vertex,google-cloud:** refresh Google access tokens that only report expires_in
+
+
+### Chores
+
+* **api:** deprecate old beta header values
+
+  The API still accepts these values, but a later release removes them from the SDKs. Delete `prompt-caching-2024-07-31`, `pdfs-2024-09-25`, `token-counting-2024-11-01`, `token-efficient-tools-2025-02-19`, `extended-cache-ttl-2025-04-11`, `cache-diagnosis-2026-04-07` and `ce-user-management-2026-07-13` from your requests. `files-api-2025-04-14` and `skills-2025-10-02` select the beta response shapes, so follow the Files API and Skills migration guides before you delete them.
+
+  In C#, the `AnthropicBeta` enum's members have new numbers, so code compiled against an earlier SDK version sends a different beta value, with no error, until you rebuild it.
+
+* **api:** stop sending an old beta header on batch requests
+
+  `beta.messages.batches` no longer sends `message-batches-2024-09-24`, which the API doesn't need. If your client sets a default `anthropic-beta` header, these requests now send it, where in some SDKs the old value replaced it. The API still accepts the old value. If you set it yourself, delete it: a later release removes it from the SDKs.
+
+* **docs:** add an example value for the workspace name
+* **docs:** clarify when the auto permission policy denies a tool call
+* **docs:** clarify which workspaces an external key can be attached to
+* **docs:** recommend multiagent_20261001 over the coordinator type
+* **docs:** say when organization_id is required on plugin reads
+
+## [1.8.0](https://github.com/anthropics/anthropic-sdk-php/compare/v1.7.0...v1.8.0) (2026-11-10)
+
+### Features
+
+* **api:** add Claude Tag metrics to the analytics summaries and users reports
+* **api:** add reply_mode to Claude Tag Slack channel settings
+
+
+### Bug Fixes
+
+* **bedrock:** throw when the model has nothing, "." or ".." before its first ";", and send any other ";" in the model as ";" instead of "%3B"
+* **vertex:** throw when the model has nothing, "." or ".." before its first ";"
+
+
+### Chores
+
+* **docs:** clarify display_name for RBAC Roles created by Anthropic
+* **docs:** clarify plugin delete and skill name conflict descriptions
+* **docs:** clarify when to omit user_profile_id on external keys
+* **docs:** note that Claude Tag settings accept self-hosted runner pools
+* **docs:** update model descriptions
+
+
+### Documentation
+
+* **examples:** show multiagent when creating a Managed Agents agent
+
+## [1.7.0](https://github.com/anthropics/anthropic-sdk-php/compare/v1.6.0...v1.7.0) (2026-11-09)
+
+### Features
+
+* **api:** accept user_profile.program_status_updated on organization webhook endpoints
+* **api:** add claude-fable-5-2 and claude-mythos-5-2
+* **api:** add parent organization filtering and grouping to the usage and cost reports
+* **api:** add the sandbox_egress_restricted error to Admin API write methods
+* **api:** add the user_profile.program_status_updated webhook event
+
+
+### Chores
+
+* **api:** remove some error detail types and update descriptions
+* **client:** stop recording sampling parameters on OpenTelemetry spans
+* **docs:** say when a work heartbeat does not compare its value
+* **docs:** update model descriptions
+* **tests:** check a Bedrock stream error's body instead of its message text
+
+## [1.6.0](https://github.com/anthropics/anthropic-sdk-php/compare/v1.5.0...v1.6.0) (2026-11-05)
+
+### Features
+
+* **api:** add error code for ramp limit errors
+* **api:** add error codes for External Key validation failures
+* **api:** add support for signing organization members out everywhere
+
+
+### Bug Fixes
+
+* **client:** choose the error details class by its error code
+* **streaming:** print an error event once in the exception message
+
+
+### Chores
+
+* **docs:** describe the type and message of API errors
+* **internal:** tell contributors when a runtime type check belongs
+
+
+### Documentation
+
+* **client:** describe the type, message, code and details of API errors
+* **client:** list each method's errors without their descriptions
+
+## [1.5.0](https://github.com/anthropics/anthropic-sdk-php/compare/v1.4.0...v1.5.0) (2026-11-04)
+
+### Features
+
+* **api:** add error details types and new error type values
+* **api:** add ids filter to list workspaces
+* **client:** add exception classes for HTTP statuses and API error codes, and getType(), getAPIMessage(), getErrorCode() and getDetails() on APIStatusException
+* **foundry:** add files and skills to the Foundry client
+
+
+### Bug Fixes
+
+* **api:** capitalize CMEK in error details type names
+* **api:** move some error details types to the resource they describe
+* **bedrock:** throw when the model is "." or "..", which would send the request to a different URL
+* **client:** send ; unescaped in path params, reject "..;x" and ";x"
+* **client:** stop escaping : @ + & and similar characters in path params
+* **google-cloud:** percent-encode the project, location and workspace ID in the base URL, and throw when one is ".", ".." or empty
+* **helpers:** count structured output string length limits in characters, not bytes
+* **vertex:** percent-encode the project ID and region in the request path, and throw when one is ".", ".." or empty
+
+
+### Chores
+
+* **api:** update example values for pattern-constrained string fields
+* **docs:** clarify plugin reach values
+* **docs:** clarify plugin version description and plugin reach
+* **docs:** clarify plugin version description length
+* **docs:** clarify some API field descriptions
+* **docs:** clarify three error descriptions
+* **docs:** clarify which blocks to send back around a fallback block
+* **docs:** correct Claude Tag direct message notes in usage reports
+* **docs:** reword Dream and RBAC role permission descriptions
+* **docs:** update the telemetry destination headers description
+* **docs:** use the Claude Platform name in analytics filter docs
+* **internal:** accept changelog entry files in the changelog check
+* **internal:** ignore changelog entry files
+* **tests:** check that a null path param is rejected
+* **tests:** stop a Bedrock stream test from depending on the AWS SDK version
+
+
+### Documentation
+
+* **api:** show each field's own description for `speed`
+
 ## [1.4.0](https://github.com/anthropics/anthropic-sdk-php/compare/v1.3.0...v1.4.0) (2026-11-02)
 
 ### Features

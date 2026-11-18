@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Anthropic\Services\Beta\Environments;
 
 use Anthropic\Beta\AnthropicBeta;
+use Anthropic\Beta\Environments\BetaInvalidMetadataException;
+use Anthropic\Beta\Environments\Work\HeartbeatPreconditionFailedException;
 use Anthropic\Beta\Environments\Work\SelfHostedWork;
 use Anthropic\Beta\Environments\Work\SelfHostedWorkHeartbeatResponse;
 use Anthropic\Beta\Environments\Work\SelfHostedWorkQueueStats;
@@ -16,11 +18,13 @@ use Anthropic\Beta\Environments\Work\WorkRetrieveParams;
 use Anthropic\Beta\Environments\Work\WorkStatsParams;
 use Anthropic\Beta\Environments\Work\WorkStopParams;
 use Anthropic\Beta\Environments\Work\WorkUpdateParams;
+use Anthropic\ClaudeCodeKeyCreatorNotMemberException;
 use Anthropic\Client;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
 use Anthropic\Core\Implementation\ApiCallInfo;
 use Anthropic\Core\Util;
+use Anthropic\OrganizationOnHoldException;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
 use Anthropic\ServiceContracts\Beta\Environments\WorkRawContract;
@@ -39,9 +43,9 @@ final class WorkRawService implements WorkRawContract
     /**
      * @api
      *
-     * Note: these endpoints are called automatically by the pre-built environment worker provided in the SDKs and CLI, for orchestrating sessions with self-hosted sandbox environments. They are included here as a reference; you do not need to invoke them directly.
-     *
      * Retrieve detailed information about a specific work item.
+     *
+     * This endpoint accepts a Claude API key. It rejects the environment key and the work item's `secret`. On [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws) or [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed), use that platform's credentials instead.
      *
      * @param string $workID Path param
      * @param array{
@@ -53,6 +57,8 @@ final class WorkRawService implements WorkRawContract
      *
      * @return BaseResponse<SelfHostedWork>
      *
+     * @throws ClaudeCodeKeyCreatorNotMemberException
+     * @throws OrganizationOnHoldException
      * @throws APIException
      */
     public function retrieve(
@@ -95,9 +101,9 @@ final class WorkRawService implements WorkRawContract
     /**
      * @api
      *
-     * Note: these endpoints are called automatically by the pre-built environment worker provided in the SDKs and CLI, for orchestrating sessions with self-hosted sandbox environments. They are included here as a reference; you do not need to invoke them directly.
-     *
      * Update work item metadata with merge semantics.
+     *
+     * This endpoint accepts a Claude API key. It rejects the environment key and the work item's `secret`. On [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws) or [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed), use that platform's credentials instead.
      *
      * @param string $workID Path param
      * @param array{
@@ -110,6 +116,9 @@ final class WorkRawService implements WorkRawContract
      *
      * @return BaseResponse<SelfHostedWork>
      *
+     * @throws ClaudeCodeKeyCreatorNotMemberException
+     * @throws BetaInvalidMetadataException
+     * @throws OrganizationOnHoldException
      * @throws APIException
      */
     public function update(
@@ -157,9 +166,9 @@ final class WorkRawService implements WorkRawContract
     /**
      * @api
      *
-     * Note: these endpoints are called automatically by the pre-built environment worker provided in the SDKs and CLI, for orchestrating sessions with self-hosted sandbox environments. They are included here as a reference; you do not need to invoke them directly.
-     *
      * List work items in an environment.
+     *
+     * This endpoint accepts the environment key as a bearer token. It rejects a Claude API key. On [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws) or [Claude Models on Google Cloud (Anthropic managed)](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed), use that platform's credentials instead.
      *
      * @param string $environmentID Path param
      * @param array{
@@ -281,6 +290,7 @@ final class WorkRawService implements WorkRawContract
      *
      * @return BaseResponse<SelfHostedWorkHeartbeatResponse>
      *
+     * @throws HeartbeatPreconditionFailedException
      * @throws APIException
      */
     public function heartbeat(
@@ -410,6 +420,8 @@ final class WorkRawService implements WorkRawContract
      *
      * @return BaseResponse<SelfHostedWorkQueueStats>
      *
+     * @throws ClaudeCodeKeyCreatorNotMemberException
+     * @throws OrganizationOnHoldException
      * @throws APIException
      */
     public function stats(
@@ -447,8 +459,6 @@ final class WorkRawService implements WorkRawContract
     /**
      * @api
      *
-     * Note: these endpoints are called automatically by the pre-built environment worker provided in the SDKs and CLI, for orchestrating sessions with self-hosted sandbox environments. They are included here as a reference; you do not need to invoke them directly.
-     *
      * Stop a work item, initiating graceful or forced shutdown.
      *
      * @param string $workID Path param
@@ -462,6 +472,8 @@ final class WorkRawService implements WorkRawContract
      *
      * @return BaseResponse<SelfHostedWork>
      *
+     * @throws ClaudeCodeKeyCreatorNotMemberException
+     * @throws OrganizationOnHoldException
      * @throws APIException
      */
     public function stop(

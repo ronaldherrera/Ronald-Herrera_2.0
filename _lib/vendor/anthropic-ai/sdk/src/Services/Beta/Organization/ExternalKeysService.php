@@ -14,9 +14,12 @@ use Anthropic\Beta\Organization\ExternalKeys\GCPExternalKeyConfig;
 use Anthropic\Client;
 use Anthropic\Core\Exceptions\APIException;
 use Anthropic\Core\Util;
+use Anthropic\Organization\ExternalKeys\ExternalKeyInWorkspacePolicyException;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
+use Anthropic\SandboxEgressRestrictedException;
 use Anthropic\ServiceContracts\Beta\Organization\ExternalKeysContract;
+use Anthropic\UserProfiles\UserProfileNotFoundException;
 
 /**
  * @phpstan-import-type ProviderConfigShape from \Anthropic\Beta\Organization\ExternalKeys\ExternalKeyCreateParams\ProviderConfig
@@ -46,9 +49,11 @@ final class ExternalKeysService implements ExternalKeysContract
      * @param ProviderConfigShape $providerConfig KMS provider identity and auth coordinates.
      * @param string|null $displayName Human-friendly display name.
      * @param Geo|value-of<Geo> $geo Data residency geo. Only `us` is supported.
-     * @param string|null $userProfileID ID of a user profile to bind the key to. Omit this field for a key that isn't bound to a user profile. Such a key can be attached to a Workspace whatever its user profile. The binding cannot be changed later. A key bound to a user profile can only be attached to a Workspace that has the same user profile.
+     * @param string|null $userProfileID ID of a user profile to bind the key to. A user profile represents one of your customers: bind a customer's key to that customer's user profile. A key bound to a user profile can only be attached to a Workspace that has the same user profile, and the binding cannot be changed later. Omit this field only for your organization's own key, never a customer's. A key created without a user profile ID can't be attached to a Workspace that has a user profile, and you can't add one to the key later.
      * @param RequestOpts|null $requestOptions
      *
+     * @throws UserProfileNotFoundException
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function create(
@@ -108,6 +113,8 @@ final class ExternalKeysService implements ExternalKeysContract
      * @param ProviderConfigShape1|null $providerConfig KMS provider identity and auth coordinates.
      * @param RequestOpts|null $requestOptions
      *
+     * @throws ExternalKeyInWorkspacePolicyException
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function update(
@@ -170,6 +177,8 @@ final class ExternalKeysService implements ExternalKeysContract
      * @param string $externalKeyID ID of the External Key.
      * @param RequestOpts|null $requestOptions
      *
+     * @throws ExternalKeyInWorkspacePolicyException
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function delete(
@@ -195,6 +204,7 @@ final class ExternalKeysService implements ExternalKeysContract
      * @param string $externalKeyID ID of the External Key.
      * @param RequestOpts|null $requestOptions
      *
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function validate(

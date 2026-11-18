@@ -14,8 +14,11 @@ use Anthropic\Core\Contracts\BaseModel;
 /**
  * Change which stored version of an organization-owned Plugin is served to members,
  * for example to roll back to an earlier one. This pins the served version: later
- * uploads are stored but no longer change what is served, and pinning cannot currently
- * be undone, here or in claude.ai.
+ * uploads through this API are stored but no longer change what is served, and pinning
+ * cannot currently be undone, here or in claude.ai.
+ *
+ * A version from claude.ai might still change what is served: see [Versions and the served version](/docs/en/manage-claude/plugins-api#versions-and-the-served-version)
+ * in the Plugins API guide.
  *
  * Pass the version as `served_version_id`: an earlier one to roll back, a later one to
  * start serving a version that was stored without being served, or the one already
@@ -29,10 +32,9 @@ use Anthropic\Core\Contracts\BaseModel;
  * cannot be read at that moment, the request fails with a retryable 503 instead.
  * When the Plugin is in the organization's
  * library marketplace, a version other than the one served is also refused with a 409
- * when one of its skills has a name that an organization skill (one an administrator
- * uploaded for the whole organization in claude.ai) has since taken: `error_code`
- * `skill_name_taken`, with that name in `details.skill_name`. A member-owned Plugin
- * cannot be updated here (403).
+ * when an organization skill that this API does not list has since taken the name of
+ * one of its skills: `error_code` `skill_name_taken`, with that name in
+ * `details.skill_name`. A member-owned Plugin cannot be updated here (403).
  *
  * This endpoint does not write installation settings; they are written at
  * `/v1/organizations/plugins/{plugin_id}/installation_settings/{target}`.

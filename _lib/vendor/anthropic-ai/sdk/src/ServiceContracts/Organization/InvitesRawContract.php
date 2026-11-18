@@ -6,12 +6,20 @@ namespace Anthropic\ServiceContracts\Organization;
 
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
+use Anthropic\Organization\Invites\AlreadyMemberException;
+use Anthropic\Organization\Invites\CannotInviteEmailsWithUnverifiedDomainsException;
+use Anthropic\Organization\Invites\EmailDomainNotAllowedException;
+use Anthropic\Organization\Invites\InviteAlreadyExistsException;
 use Anthropic\Organization\Invites\InviteCreateParams;
 use Anthropic\Organization\Invites\InviteDeleteResponse;
 use Anthropic\Organization\Invites\InviteListParams;
 use Anthropic\Organization\Invites\OrganizationInvite;
+use Anthropic\Organization\OrgMemberLimitExceededException;
+use Anthropic\Organization\RBACGroups\RBACGroupGrantsOwnerAccessException;
+use Anthropic\Organization\RBACGroups\RBACGroupOwnerAccessUnconfirmedException;
 use Anthropic\Page;
 use Anthropic\RequestOptions;
+use Anthropic\SandboxEgressRestrictedException;
 
 /**
  * @phpstan-import-type RequestOpts from \Anthropic\RequestOptions
@@ -26,6 +34,14 @@ interface InvitesRawContract
      *
      * @return BaseResponse<OrganizationInvite>
      *
+     * @throws AlreadyMemberException
+     * @throws CannotInviteEmailsWithUnverifiedDomainsException
+     * @throws EmailDomainNotAllowedException
+     * @throws InviteAlreadyExistsException
+     * @throws OrgMemberLimitExceededException
+     * @throws RBACGroupGrantsOwnerAccessException
+     * @throws RBACGroupOwnerAccessUnconfirmedException
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function create(
@@ -71,6 +87,7 @@ interface InvitesRawContract
      *
      * @return BaseResponse<InviteDeleteResponse>
      *
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function delete(

@@ -7,8 +7,11 @@ namespace Anthropic\ServiceContracts\Organization\RBACGroups;
 use Anthropic\Core\Exceptions\APIException;
 use Anthropic\Organization\RBACGroups\Members\DeletedRBACGroupMember;
 use Anthropic\Organization\RBACGroups\Members\RBACGroupMember;
+use Anthropic\Organization\RBACGroups\RBACGroupGrantsOwnerAccessException;
+use Anthropic\Organization\RBACGroups\RBACGroupOwnerAccessUnconfirmedException;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
+use Anthropic\SandboxEgressRestrictedException;
 
 /**
  * @phpstan-import-type RequestOpts from \Anthropic\RequestOptions
@@ -43,6 +46,9 @@ interface MembersContract
      * @param string $userID ID of the User.
      * @param RequestOpts|null $requestOptions
      *
+     * @throws RBACGroupGrantsOwnerAccessException
+     * @throws RBACGroupOwnerAccessUnconfirmedException
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function add(
@@ -58,6 +64,9 @@ interface MembersContract
      * @param string $rbacGroupID ID of the RBAC Group.
      * @param RequestOpts|null $requestOptions
      *
+     * @throws RBACGroupGrantsOwnerAccessException
+     * @throws RBACGroupOwnerAccessUnconfirmedException
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function remove(

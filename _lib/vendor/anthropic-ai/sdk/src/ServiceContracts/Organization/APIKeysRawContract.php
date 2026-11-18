@@ -9,8 +9,11 @@ use Anthropic\Core\Exceptions\APIException;
 use Anthropic\Organization\APIKeys\APIKey;
 use Anthropic\Organization\APIKeys\APIKeyListParams;
 use Anthropic\Organization\APIKeys\APIKeyUpdateParams;
+use Anthropic\Organization\APIKeys\OrgAPIKeyLimitExceededException;
+use Anthropic\Organization\APIKeys\WorkspaceAPIKeyLimitExceededException;
 use Anthropic\Page;
 use Anthropic\RequestOptions;
+use Anthropic\SandboxEgressRestrictedException;
 
 /**
  * @phpstan-import-type RequestOpts from \Anthropic\RequestOptions
@@ -41,6 +44,9 @@ interface APIKeysRawContract
      *
      * @return BaseResponse<APIKey>
      *
+     * @throws OrgAPIKeyLimitExceededException
+     * @throws WorkspaceAPIKeyLimitExceededException
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function update(

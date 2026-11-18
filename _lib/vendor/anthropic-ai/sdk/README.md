@@ -1,8 +1,8 @@
-# Claude SDK for PHP
+# Anthropic SDK for PHP
 
 [![Packagist Version](https://img.shields.io/packagist/v/anthropic-ai/sdk.svg)](https://packagist.org/packages/anthropic-ai/sdk)
 
-The Claude SDK for PHP provides access to the [Claude API](https://docs.anthropic.com/en/api/) from PHP applications.
+The Anthropic SDK for PHP provides access to the [Claude API](https://docs.anthropic.com/en/api/) from PHP applications.
 
 ## Documentation
 
@@ -13,7 +13,7 @@ Full documentation is available at **[platform.claude.com/docs/en/api/sdks/php](
 <!-- x-release-please-start-version -->
 
 ```sh
-composer require "anthropic-ai/sdk:^1.4.0"
+composer require "anthropic-ai/sdk:^1.10.0"
 ```
 
 <!-- x-release-please-end -->
@@ -48,16 +48,6 @@ var_dump($message->content);
 ## Requirements
 
 PHP 8.1.0+
-
-## Autoloading note
-
-This SDK includes class aliases for backwards compatibility, but these are not available when using authoritative classmaps in Composer.
-
-If you use `composer --classmap-authoritative` and you rely on any of the following class names:
-
-- `UnwrapWebhookEvent`
-
-Then update your code to use the true class name.
 
 ## Contributing
 

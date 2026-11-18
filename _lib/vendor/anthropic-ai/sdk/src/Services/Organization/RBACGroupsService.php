@@ -9,8 +9,11 @@ use Anthropic\Core\Exceptions\APIException;
 use Anthropic\Core\Util;
 use Anthropic\Organization\RBACGroups\DeletedRBACGroup;
 use Anthropic\Organization\RBACGroups\RBACGroup;
+use Anthropic\Organization\RBACGroups\RBACGroupGrantsOwnerAccessException;
+use Anthropic\Organization\RBACGroups\RBACGroupOwnerAccessUnconfirmedException;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
+use Anthropic\SandboxEgressRestrictedException;
 use Anthropic\ServiceContracts\Organization\RBACGroupsContract;
 use Anthropic\Services\Organization\RBACGroups\MembersService;
 
@@ -48,6 +51,7 @@ final class RBACGroupsService implements RBACGroupsContract
      * @param string $name Name of the RBAC Group. Not uniqueness-enforced.
      * @param RequestOpts|null $requestOptions
      *
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function create(
@@ -95,6 +99,7 @@ final class RBACGroupsService implements RBACGroupsContract
      * @param string|null $name Name of the RBAC Group. Not uniqueness-enforced.
      * @param RequestOpts|null $requestOptions
      *
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function update(
@@ -150,6 +155,9 @@ final class RBACGroupsService implements RBACGroupsContract
      * @param string $rbacGroupID ID of the RBAC Group.
      * @param RequestOpts|null $requestOptions
      *
+     * @throws RBACGroupGrantsOwnerAccessException
+     * @throws RBACGroupOwnerAccessUnconfirmedException
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function delete(

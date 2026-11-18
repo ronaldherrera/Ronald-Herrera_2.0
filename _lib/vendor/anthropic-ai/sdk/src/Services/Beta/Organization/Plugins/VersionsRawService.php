@@ -5,12 +5,17 @@ declare(strict_types=1);
 namespace Anthropic\Services\Beta\Organization\Plugins;
 
 use Anthropic\Beta\AnthropicBeta;
+use Anthropic\Beta\BetaUnsupportedCharsetException;
+use Anthropic\Beta\Organization\Plugins\RegistrationPendingException;
+use Anthropic\Beta\Organization\Plugins\SkillNameTakenException;
 use Anthropic\Beta\Organization\Plugins\Versions\BetaPluginVersion;
 use Anthropic\Beta\Organization\Plugins\Versions\VersionCreateParams;
 use Anthropic\Beta\Organization\Plugins\Versions\VersionDownloadParams;
 use Anthropic\Beta\Organization\Plugins\Versions\VersionListParams;
 use Anthropic\Beta\Organization\Plugins\Versions\VersionRetrieveParams;
 use Anthropic\Client;
+use Anthropic\CMEKKeyDisabledException;
+use Anthropic\CMEKKeyNetworkBlockedException;
 use Anthropic\Core\Contracts\BaseResponse;
 use Anthropic\Core\Exceptions\APIException;
 use Anthropic\Core\FileParam;
@@ -46,9 +51,8 @@ final class VersionsRawService implements VersionsRawContract
      * Only a Plugin in a `manual` marketplace takes uploads; a Plugin synchronized from
      * a repository gets its versions from the repository. When the Plugin is in the
      * organization's library marketplace, a version that adds a skill with the name of an
-     * organization skill (a skill an administrator uploaded for the whole organization in
-     * claude.ai) is refused with a 409: `error_code` `skill_name_taken`, with that name in
-     * `details.skill_name`. A 503 with `error_code`
+     * organization skill that this API does not list is refused with a 409: `error_code`
+     * `skill_name_taken`, with that name in `details.skill_name`. A 503 with `error_code`
      * `registration_pending` means the version was stored but is not yet usable; a later
      * version create on the Plugin completes it.
      *
@@ -69,6 +73,11 @@ final class VersionsRawService implements VersionsRawContract
      *
      * @return BaseResponse<BetaPluginVersion>
      *
+     * @throws CMEKKeyDisabledException
+     * @throws CMEKKeyNetworkBlockedException
+     * @throws BetaUnsupportedCharsetException
+     * @throws SkillNameTakenException
+     * @throws RegistrationPendingException
      * @throws APIException
      */
     public function create(
@@ -280,6 +289,8 @@ final class VersionsRawService implements VersionsRawContract
      *
      * @return BaseResponse<string>
      *
+     * @throws CMEKKeyDisabledException
+     * @throws CMEKKeyNetworkBlockedException
      * @throws APIException
      */
     public function download(

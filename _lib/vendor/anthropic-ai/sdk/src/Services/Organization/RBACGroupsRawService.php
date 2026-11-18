@@ -11,10 +11,13 @@ use Anthropic\Core\Implementation\ApiCallInfo;
 use Anthropic\Organization\RBACGroups\DeletedRBACGroup;
 use Anthropic\Organization\RBACGroups\RBACGroup;
 use Anthropic\Organization\RBACGroups\RBACGroupCreateParams;
+use Anthropic\Organization\RBACGroups\RBACGroupGrantsOwnerAccessException;
 use Anthropic\Organization\RBACGroups\RBACGroupListParams;
+use Anthropic\Organization\RBACGroups\RBACGroupOwnerAccessUnconfirmedException;
 use Anthropic\Organization\RBACGroups\RBACGroupUpdateParams;
 use Anthropic\PageCursor;
 use Anthropic\RequestOptions;
+use Anthropic\SandboxEgressRestrictedException;
 use Anthropic\ServiceContracts\Organization\RBACGroupsRawContract;
 
 /**
@@ -40,6 +43,7 @@ final class RBACGroupsRawService implements RBACGroupsRawContract
      *
      * @return BaseResponse<RBACGroup>
      *
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function create(
@@ -109,6 +113,7 @@ final class RBACGroupsRawService implements RBACGroupsRawContract
      *
      * @return BaseResponse<RBACGroup>
      *
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function update(
@@ -185,6 +190,9 @@ final class RBACGroupsRawService implements RBACGroupsRawContract
      *
      * @return BaseResponse<DeletedRBACGroup>
      *
+     * @throws RBACGroupGrantsOwnerAccessException
+     * @throws RBACGroupOwnerAccessUnconfirmedException
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function delete(

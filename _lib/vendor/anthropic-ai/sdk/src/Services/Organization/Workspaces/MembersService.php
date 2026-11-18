@@ -10,9 +10,11 @@ use Anthropic\Core\Util;
 use Anthropic\Organization\Workspaces\Members\MemberRemoveResponse;
 use Anthropic\Organization\Workspaces\NoBillingWorkspaceRole;
 use Anthropic\Organization\Workspaces\WorkspaceMember;
+use Anthropic\Organization\Workspaces\WorkspaceMemberLimitExceededException;
 use Anthropic\Organization\Workspaces\WorkspaceRole;
 use Anthropic\Page;
 use Anthropic\RequestOptions;
+use Anthropic\SandboxEgressRestrictedException;
 use Anthropic\ServiceContracts\Organization\Workspaces\MembersContract;
 
 /**
@@ -67,6 +69,8 @@ final class MembersService implements MembersContract
      * @param WorkspaceRole|value-of<WorkspaceRole> $workspaceRole Body param: New workspace role for the User.
      * @param RequestOpts|null $requestOptions
      *
+     * @throws WorkspaceMemberLimitExceededException
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function update(
@@ -129,6 +133,8 @@ final class MembersService implements MembersContract
      * @param NoBillingWorkspaceRole|value-of<NoBillingWorkspaceRole> $workspaceRole Role of the new Workspace Member. Cannot be `workspace_billing`.
      * @param RequestOpts|null $requestOptions
      *
+     * @throws WorkspaceMemberLimitExceededException
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function add(
@@ -156,6 +162,7 @@ final class MembersService implements MembersContract
      * @param string $workspaceID ID of the Workspace.
      * @param RequestOpts|null $requestOptions
      *
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function remove(

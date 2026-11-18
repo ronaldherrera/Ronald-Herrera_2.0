@@ -9,8 +9,10 @@ use Anthropic\Beta\Organization\Workspaces\NoBillingWorkspaceRole;
 use Anthropic\Beta\Organization\Workspaces\WorkspaceMember;
 use Anthropic\Beta\Organization\Workspaces\WorkspaceRole;
 use Anthropic\Core\Exceptions\APIException;
+use Anthropic\Organization\Workspaces\WorkspaceMemberLimitExceededException;
 use Anthropic\Page;
 use Anthropic\RequestOptions;
+use Anthropic\SandboxEgressRestrictedException;
 
 /**
  * @phpstan-import-type RequestOpts from \Anthropic\RequestOptions
@@ -40,6 +42,8 @@ interface MembersContract
      * @param WorkspaceRole|value-of<WorkspaceRole> $workspaceRole Body param: New workspace role for the User.
      * @param RequestOpts|null $requestOptions
      *
+     * @throws WorkspaceMemberLimitExceededException
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function update(
@@ -80,6 +84,8 @@ interface MembersContract
      * @param NoBillingWorkspaceRole|value-of<NoBillingWorkspaceRole> $workspaceRole Role of the new Workspace Member. Cannot be `workspace_billing`.
      * @param RequestOpts|null $requestOptions
      *
+     * @throws WorkspaceMemberLimitExceededException
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function add(
@@ -96,6 +102,7 @@ interface MembersContract
      * @param string $workspaceID ID of the Workspace.
      * @param RequestOpts|null $requestOptions
      *
+     * @throws SandboxEgressRestrictedException
      * @throws APIException
      */
     public function remove(
