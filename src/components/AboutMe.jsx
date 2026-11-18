@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import './AboutMe.css';
-import myPhoto from '../assets/yo-con-mi-moto.webp';
+import myPhoto from '../assets/perfil-moto.webp';
 
 const AboutMe = () => {
   return (

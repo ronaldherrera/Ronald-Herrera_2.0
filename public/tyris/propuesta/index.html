@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Tyris Tech · propuesta de portada (no oficial)</title>
+<meta name="description" content="Propuesta no oficial de portada para tyris.tech, con un asistente que responde con su contenido. Hecha por Ronald Herrera.">
+<link rel="icon" href="/tyris/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/tyris/fuentes/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/tyris/img/fondo-1.webp" as="image">
+<style>
+@font-face{font-family:Figtree;src:url(/tyris/fuentes/figtree.woff2) format("woff2");font-weight:300 800;font-display:swap}
+@font-face{font-family:Lora;src:url(/tyris/fuentes/lora-italic.woff2) format("woff2");font-style:italic;font-weight:400;font-display:swap}
+:root{
+  --verde:#78b0ae; --verde-oscuro:#4f8a88; --tinta:#151515; --texto:#535353; --suave:#8a8a8a;
+  --linea:#e4e4e4; --fondo:#fff; --oscuro:#151515; --oscuro-2:#1e1e1e; --claro-oscuro:#c9c9c9;
+  --radio:50px; --ancho:1200px; --lado:clamp(16px,4vw,48px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{font-family:Figtree,system-ui,sans-serif;color:var(--texto);background:var(--fondo);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+img{max-width:100%;height:auto;display:block}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--verde);outline-offset:3px;border-radius:6px}
+.envoltura{max-width:var(--ancho);margin:0 auto;padding:0 var(--lado)}
+.salto{position:absolute;left:-9999px;top:8px;background:var(--tinta);color:#fff;padding:10px 16px;border-radius:30px;z-index:100}
+.salto:focus{left:16px}
+h1,h2,h3{color:var(--tinta);font-weight:500;line-height:1.12;letter-spacing:-.015em}
+h2{font-size:clamp(30px,4.2vw,48px)}
+h2 .acento{color:var(--verde)}
+.antetitulo{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--tinta);margin-bottom:14px}
+.boton{display:inline-flex;align-items:center;gap:8px;border-radius:40px;padding:14px 28px;font:600 15px Figtree,sans-serif;text-decoration:none;border:0;cursor:pointer;transition:transform .2s,background .2s,color .2s}
+.boton:hover{transform:translateY(-2px)}
+.boton--verde{background:var(--verde);color:#fff}
+.boton--verde:hover{background:var(--verde-oscuro)}
+.boton--negro{background:var(--tinta);color:#fff}
+.boton--borde{border:1.5px solid currentColor;background:transparent}
+.boton--blanco{background:#fff;color:var(--tinta)}
+
+/* Aviso de concepto */
+.aviso{background:var(--tinta);color:#ddd;font-size:14px;text-align:center;padding:9px var(--lado)}
+.aviso strong{color:#fff}
+.aviso a{color:var(--verde);font-weight:600}
+
+/* Cabecera */
+.cabecera{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid transparent;transition:border-color .2s}
+.cabecera.con-sombra{border-color:var(--linea)}
+.cabecera .envoltura{display:flex;align-items:center;justify-content:space-between;height:76px;gap:20px;max-width:1340px}
+.logo img{width:124px}
+.menu{display:flex;align-items:center;gap:26px;list-style:none}
+.menu a{text-decoration:none;color:var(--tinta);font-weight:500;font-size:15px}
+.menu a:hover{color:var(--verde-oscuro)}
+.menu .actual{text-decoration:underline;text-underline-offset:8px}
+.cabecera__tel{font-weight:600;color:var(--tinta);text-decoration:none;white-space:nowrap}
+.cabecera__dcha{display:flex;align-items:center;gap:22px}
+.hamburguesa{display:none;background:none;border:0;width:44px;height:44px;cursor:pointer}
+.hamburguesa span{display:block;width:24px;height:2px;background:var(--tinta);margin:5px auto;transition:transform .2s,opacity .2s}
+@media (max-width:1020px){
+  .cabecera__tel{display:none}
+  .hamburguesa{display:block}
+  .menu{position:absolute;top:76px;left:0;right:0;flex-direction:column;align-items:flex-start;gap:0;background:#fff;border-bottom:1px solid var(--linea);padding:8px var(--lado) 18px;display:none}
+  .menu.abierto{display:flex}
+  .menu li{width:100%}
+  .menu a{display:block;padding:12px 0;font-size:18px}
+}
+@media (max-width:520px){.cabecera__dcha .boton{display:none}}
+
+/* Héroes */
+.heroes{padding:10px var(--lado) 0;max-width:1440px;margin:0 auto}
+/* Las dos diapositivas ocupan la misma celda: el carrusel mide lo que la más alta, sin cortar texto */
+.carrusel{position:relative;border-radius:var(--radio);overflow:hidden;min-height:min(640px,86vh);background:#2a1b6e;display:grid}
+.diapo{grid-area:1/1;position:relative;display:grid;align-items:center;padding:60px clamp(24px,7vw,110px) 100px;color:#fff;opacity:0;visibility:hidden;transition:opacity .8s,visibility .8s;background-size:cover;background-position:center}
+.diapo.activa{opacity:1;visibility:visible}
+.diapo::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,6,40,.55),rgba(10,6,40,.12))}
+.diapo>*{position:relative}
+.diapo--1{background-image:url(/tyris/img/fondo-1.webp)}
+.diapo--2{background-image:url(/tyris/img/fondo-waise.webp)}
+.diapo h1,.diapo h2{color:#fff;font-size:clamp(36px,5.6vw,68px);font-weight:600;max-width:15ch;margin-bottom:22px}
+.diapo h2{font-size:clamp(32px,4.6vw,58px)}
+.diapo p{font-size:clamp(17px,1.5vw,20px);max-width:58ch;color:rgba(255,255,255,.92);margin-bottom:14px}
+.diapo .antetitulo{color:#fff;opacity:.9}
+.diapo__botones{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.diapo .boton--borde{color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;list-style:none}
+.chips li{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);border-radius:30px;padding:6px 14px;font-size:14px;font-weight:500}
+.foto-ronald{justify-self:center;width:min(100%,360px);aspect-ratio:1;border-radius:50%;overflow:hidden;border:6px solid rgba(255,255,255,.35);box-shadow:0 30px 60px rgba(0,0,0,.25)}
+.foto-ronald img{width:100%;height:100%;object-fit:cover}
+.carrusel__controles{position:absolute;left:0;right:0;bottom:26px;display:flex;justify-content:center;align-items:center;gap:14px;z-index:3}
+.punto{width:44px;height:44px;border:0;background:none;cursor:pointer;display:grid;place-items:center}
+.punto::after{content:"";width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.5);transition:width .3s,background .3s}
+.punto[aria-current="true"]::after{background:#fff;width:28px;border-radius:6px}
+.pausa{width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(255,255,255,.6);background:transparent;color:#fff;cursor:pointer;font-size:13px}
+.flecha{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:52px;height:52px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:22px;cursor:pointer;backdrop-filter:blur(4px)}
+.flecha:hover{background:rgba(255,255,255,.32)}
+.flecha--izq{left:18px}.flecha--dcha{right:18px}
+@media (max-width:520px){
+  .chips{display:none}
+  .chat-boton{padding:8px}
+  .chat-boton b{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+}
+@media (max-width:860px){
+  .carrusel{min-height:0;border-radius:32px}
+  .diapo{padding:40px 24px 96px;align-content:start}
+  .diapo--2{grid-template-columns:1fr}
+  .foto-ronald{width:150px;justify-self:start;order:-1;border-width:4px}
+  .flecha{display:none}
+}
+
+/* Bloques */
+.bloque{padding:clamp(70px,9vw,120px) 0}
+.intro p{max-width:72ch;margin-top:22px}
+.intro .boton{margin-top:30px}
+.pilares{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(20px,3vw,40px);margin-top:70px;list-style:none}
+.pilares svg{width:34px;height:34px;stroke:var(--verde);margin-bottom:18px}
+.pilares h3{font-size:21px;margin-bottom:8px}
+.pilares p{font-size:16px}
+@media (max-width:900px){.pilares{grid-template-columns:1fr 1fr}}
+@media (max-width:540px){.pilares{grid-template-columns:1fr}}
+
+.banda{position:relative;margin:0 var(--lado);border-radius:var(--radio);overflow:hidden;background:#0d0d14 url(/tyris/img/mood.webp) right center/auto 100% no-repeat;color:#fff;min-height:380px;display:flex;align-items:center}
+.banda::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0d0d14 38%,rgba(13,13,20,.2))}
+.banda .envoltura{position:relative;width:100%}
+.banda h2{color:#fff;max-width:17ch;margin-bottom:28px}
+.banda .antetitulo{color:#ddd}
+.banda .boton--borde{color:var(--verde)}
+@media (max-width:760px){.banda{background-size:cover;background-position:center}.banda::before{background:rgba(13,13,20,.78)}}
+
+.que-hacemos{display:grid;grid-template-columns:minmax(0,.32fr) minmax(0,1fr);gap:clamp(20px,5vw,70px);align-items:start}
+.que-hacemos__movil{position:sticky;top:110px}
+.servicios{list-style:none;margin-top:44px;border-top:1px solid var(--linea)}
+.servicios li{display:grid;grid-template-columns:80px minmax(0,1fr) minmax(0,1.3fr);gap:24px;padding:34px 0;border-bottom:1px solid var(--linea)}
+.servicios .num{font-size:40px;font-weight:600;color:var(--verde);line-height:1}
+.servicios h3{font-size:clamp(22px,2.2vw,28px)}
+@media (max-width:860px){
+  .que-hacemos{grid-template-columns:1fr}
+  .que-hacemos__movil{display:none}
+  .servicios li{grid-template-columns:56px 1fr}
+  .servicios li p{grid-column:2}
+}
+
+.cinta{overflow:hidden;padding:40px 0;color:var(--tinta);font-weight:500;text-transform:uppercase;letter-spacing:-.03em;font-size:clamp(46px,7vw,96px);line-height:1.1}
+.cinta__fila{display:flex;width:max-content;animation:cinta 60s linear infinite}
+.cinta__fila--inversa{animation-direction:reverse;animation-duration:70s}
+.cinta span{padding:0 .35em;white-space:nowrap}
+.cinta span::after{content:"✳";color:#cfcfcf;font-size:.4em;vertical-align:middle;padding-left:.7em}
+@keyframes cinta{to{transform:translateX(-50%)}}
+
+.oscuro{background:var(--oscuro);color:var(--claro-oscuro)}
+.oscuro h2,.oscuro h3{color:#fff}
+.oscuro .antetitulo{color:#aaa}
+.waise{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,2fr);gap:clamp(30px,5vw,70px)}
+.waise__marca{font-size:clamp(34px,4vw,48px);color:#fff;font-weight:700;letter-spacing:-.02em;margin-bottom:18px}
+.waise__marca span{font-weight:400;color:#bbb}
+.waise__engine{border-bottom:1px solid #333;padding-bottom:32px;margin-bottom:32px}
+.waise__engine img{width:180px;margin-bottom:16px}
+.productos{display:grid;grid-template-columns:1fr 1fr;gap:42px 40px;list-style:none}
+.productos img{height:30px;width:auto;margin-bottom:14px}
+.productos .lema,.waise__engine .lema{color:var(--verde);font-weight:700;text-transform:uppercase;font-size:14px;letter-spacing:.04em;margin-bottom:8px}
+.productos p:last-child{font-size:16px}
+@media (max-width:860px){.waise{grid-template-columns:1fr}}
+@media (max-width:560px){.productos{grid-template-columns:1fr}}
+
+.soluciones{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(30px,5vw,70px);align-items:start}
+.soluciones__texto p{margin-top:16px}
+.soluciones__texto strong{color:#fff;font-weight:600}
+.tarjetas{display:grid;grid-template-columns:1fr 1fr;gap:26px;list-style:none}
+.tarjeta a{display:block;text-decoration:none;color:#fff}
+.tarjeta img{border-radius:22px;aspect-ratio:3/2;object-fit:cover;width:100%;transition:transform .4s}
+.tarjeta a:hover img{transform:scale(1.03)}
+.tarjeta h3{font-size:19px;margin-top:14px;display:flex;justify-content:space-between;gap:10px}
+@media (max-width:860px){.soluciones{grid-template-columns:1fr}}
+@media (max-width:480px){.tarjetas{grid-template-columns:1fr}}
+
+.cifras{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;text-align:center;list-style:none}
+.cifras strong{display:block;font-size:clamp(46px,6vw,80px);font-weight:600;color:var(--tinta);line-height:1;letter-spacing:-.03em}
+.cifras span{font-size:15px;text-transform:uppercase;letter-spacing:.1em;font-weight:600}
+@media (max-width:700px){.cifras{grid-template-columns:1fr 1fr;row-gap:44px}}
+
+.testimonios{text-align:center}
+.testimonios h2{margin-bottom:50px}
+.testimonio{display:none;max-width:760px;margin:0 auto}
+.testimonio.activo{display:block}
+.testimonio img{width:86px;margin:0 auto 26px}
+.testimonio blockquote{font:italic 400 clamp(19px,2vw,23px)/1.55 Lora,Georgia,serif;color:var(--tinta)}
+.testimonio figcaption{margin-top:22px;font-weight:600;color:var(--tinta)}
+.testimonio figcaption span{display:block;font-weight:400;color:var(--suave);font-size:15px}
+.testimonios__nav{display:flex;justify-content:center;gap:14px;margin-top:34px}
+.testimonios__nav button{width:52px;height:52px;border-radius:50%;border:1px solid var(--linea);background:#fff;cursor:pointer;font-size:20px;color:var(--tinta)}
+.testimonios__nav button:hover{border-color:var(--tinta)}
+
+/* Qué cambia */
+.cambios{background:#f4f8f8}
+.cambios .intro p{max-width:66ch}
+.tabla{margin-top:44px;border-radius:24px;overflow:hidden;background:#fff;border:1px solid #dce9e8}
+.fila{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);gap:20px;padding:18px 26px;border-top:1px solid #e8f0ef;align-items:center}
+.fila:first-child{border-top:0;background:var(--tinta);color:#fff;font-weight:600;font-size:14px;text-transform:uppercase;letter-spacing:.06em}
+.fila b{color:var(--tinta);font-weight:600}
+.antes{color:#b0503a}
+.despues{color:#2f7a63;font-weight:600}
+.fila:first-child .antes,.fila:first-child .despues{color:#fff}
+@media (max-width:760px){
+  .fila{grid-template-columns:1fr 1fr;row-gap:6px;padding:16px 18px}
+  .fila b{grid-column:1/-1}
+  .fila:first-child{display:none}
+  .antes::before{content:"Ahora: ";color:var(--suave);font-weight:400}
+  .despues::before{content:"Concepto: ";color:var(--suave);font-weight:400}
+}
+.nota{font-size:14px;color:var(--suave);margin-top:16px}
+.codigo{margin-top:40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px;align-items:center}
+.codigo pre{background:var(--tinta);color:#e6e6e6;border-radius:20px;padding:22px 24px;font:14px/1.6 ui-monospace,Consolas,monospace;overflow-x:auto}
+.codigo pre .c{color:#7d8b8a}
+.codigo pre .v{color:var(--verde)}
+@media (max-width:860px){.codigo{grid-template-columns:1fr}}
+
+/* Contacto y pie */
+.contacto{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,5vw,70px)}
+.contacto h2 .acento{color:var(--verde)}
+.contacto ul{list-style:none;margin-top:28px;display:grid;gap:12px}
+.contacto ul a{color:#fff;font-weight:600;text-decoration:none}
+.contacto__caja{background:var(--oscuro-2);border-radius:28px;padding:34px}
+.contacto__caja h3{font-size:22px;margin-bottom:10px}
+.contacto__caja .boton{margin-top:22px}
+@media (max-width:860px){.contacto{grid-template-columns:1fr}}
+.pie{background:var(--oscuro);color:#9a9a9a;font-size:14px;padding:30px 0 40px;border-top:1px solid #2a2a2a}
+.pie .envoltura{display:flex;flex-wrap:wrap;gap:16px 30px;justify-content:space-between;align-items:center}
+.pie nav{display:flex;flex-wrap:wrap;gap:8px 22px}
+.pie a{color:#cfcfcf}
+.pie p{max-width:70ch}
+
+/* Asistente */
+.chat-boton{position:fixed;right:20px;bottom:20px;z-index:60;display:flex;align-items:center;gap:10px;background:var(--tinta);color:#fff;border:0;border-radius:40px;padding:8px 18px 8px 8px;font:600 15px Figtree,sans-serif;cursor:pointer;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+.chat-boton i{width:40px;height:40px;border-radius:50%;background:var(--verde);display:grid;place-items:center}
+.chat-boton svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2}
+.chat-boton.oculto{display:none}
+.chat{position:fixed;right:20px;bottom:20px;z-index:61;width:min(400px,calc(100vw - 32px));height:min(620px,calc(100dvh - 40px));background:#fff;border-radius:24px;box-shadow:0 24px 70px rgba(0,0,0,.28);display:none;flex-direction:column;overflow:hidden}
+.chat.abierto{display:flex}
+.chat__cab{display:flex;align-items:center;gap:12px;padding:16px 18px;background:var(--tinta);color:#fff}
+.chat__icono{width:38px;height:38px;flex:none;border-radius:50%;background:var(--verde);display:grid;place-items:center}
+.chat__icono svg{width:19px;height:19px;fill:none;stroke:#fff;stroke-width:2}
+.chat__cab small{display:block;font-size:12px;color:#aaa}
+.chat__cerrar{margin-left:auto;width:40px;height:40px;border-radius:50%;border:0;background:#2b2b2b;color:#fff;font-size:20px;cursor:pointer}
+.chat__mensajes{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:12px;background:#f6f7f7}
+.msg{max-width:86%;padding:11px 15px;border-radius:18px;font-size:15px;line-height:1.5;color:var(--tinta);background:#fff;border:1px solid #e6e9e9;align-self:flex-start;overflow-wrap:anywhere}
+.msg--yo{align-self:flex-end;background:var(--verde);color:#fff;border-color:var(--verde)}
+.msg ul{margin:6px 0 0 18px}
+.msg a{color:var(--verde-oscuro);font-weight:600}
+.msg--pensando{color:var(--suave)}
+.sugerencias{display:flex;flex-wrap:wrap;gap:8px}
+.sugerencias button{border:1px solid #cfe0df;background:#fff;color:var(--verde-oscuro);border-radius:20px;padding:8px 13px;font:500 14px Figtree,sans-serif;cursor:pointer}
+.chat__form{display:flex;gap:8px;padding:12px;border-top:1px solid #eee}
+.chat__form textarea{flex:1;resize:none;border:1px solid #d9dede;border-radius:16px;padding:11px 14px;font:16px/1.4 Figtree,sans-serif;height:48px;max-height:120px}
+.chat__form button{width:48px;height:48px;border-radius:50%;border:0;background:var(--verde);color:#fff;cursor:pointer;font-size:19px}
+.chat__aviso{font-size:12px;color:var(--suave);padding:0 14px 10px;text-align:center}
+.chat__aviso a{color:var(--suave)}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .cinta__fila{flex-wrap:wrap;width:auto}
+}
+/* /tyris/propuesta/#chat: solo el asistente, a pantalla completa (lo usa el móvil de la presentación) */
+.modo-chat .chat{inset:0;width:auto;height:auto;border-radius:0;box-shadow:none}
+.modo-chat .chat__cerrar,.modo-chat .chat-boton{display:none}
+.solo-lectores{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+<a class="salto" href="#contenido">Saltar al contenido</a>
+
+
+<header class="cabecera" id="cabecera">
+  <div class="envoltura">
+    <a class="logo" href="#inicio" aria-label="tyris.tech, inicio"><img src="/tyris/img/logo-tyris-tech.webp" width="440" height="115" alt="tyris.tech · Technology for Business"></a>
+    <nav aria-label="Principal">
+      <ul class="menu" id="menu">
+        <li><a class="actual" href="#inicio" aria-current="page">Inicio</a></li>
+        <li><a href="#tyris-tech">Tyris Tech</a></li>
+        <li><a href="#servicios">Servicios</a></li>
+        <li><a href="#productos">Productos</a></li>
+        <li><a href="https://tyris.tech/noticias/" rel="noopener">Noticias</a></li>
+        <li><a href="#contacto">Contacto</a></li>
+      </ul>
+    </nav>
+    <div class="cabecera__dcha">
+      <a class="cabecera__tel" href="tel:+34961152302">+34 961 152 302</a>
+      <a class="boton boton--negro" href="#contacto">¿Hablamos?</a>
+      <button class="hamburguesa" id="hamburguesa" aria-controls="menu" aria-expanded="false"><span></span><span></span><span></span><span class="solo-lectores">Menú</span></button>
+    </div>
+  </div>
+</header>
+
+<main id="contenido">
+  <section class="heroes" id="inicio" aria-roledescription="carrusel" aria-label="Presentación">
+    <div class="carrusel" id="carrusel">
+      <div class="diapo diapo--1 activa" role="group" aria-roledescription="diapositiva" aria-label="1 de 2: tecnología para empresas">
+        <div>
+          <p class="antetitulo">Tyris Tech · Technology for Business</p>
+          <h1>Tecnología para empresas, hecha a medida.</h1>
+          <p>Software, inteligencia artificial y Business Intelligence para que tu empresa crezca. Más de 10 años y 2.500 proyectos llevando prototipos al entorno real.</p>
+          <div class="diapo__botones">
+            <a class="boton boton--blanco" href="#servicios">Ver servicios</a>
+            <button class="boton boton--borde" type="button" data-abrir-chat>Pregunta a WaiseChat</button>
+          </div>
+        </div>
+      </div>
+      <div class="diapo diapo--2" role="group" aria-roledescription="diapositiva" aria-label="2 de 2: WaiseSuite" aria-hidden="true">
+        <div>
+          <p class="antetitulo">Ecosistema Waise</p>
+          <h2>Inteligencia aplicada a cada necesidad.</h2>
+          <p>Chat, análisis emocional, agentes, conocimiento interno y planificación: seis productos que funcionan juntos o por separado. Pregúntale al asistente cuál te conviene: está entrenado con todo lo que hacemos.</p>
+          <div class="diapo__botones">
+            <a class="boton boton--blanco" href="#productos">Conoce WaiseSuite</a>
+            <button class="boton boton--borde" type="button" data-abrir-chat data-pregunta="¿Qué producto Waise me conviene para la atención al cliente?">¿Cuál me conviene?</button>
+          </div>
+        </div>
+      </div>
+      <button class="flecha flecha--izq" type="button" data-mover="-1" aria-label="Diapositiva anterior">←</button>
+      <button class="flecha flecha--dcha" type="button" data-mover="1" aria-label="Diapositiva siguiente">→</button>
+      <div class="carrusel__controles">
+        <button class="punto" type="button" data-ir="0" aria-label="Diapositiva 1: tecnología para empresas" aria-current="true"></button>
+        <button class="punto" type="button" data-ir="1" aria-label="Diapositiva 2: WaiseSuite"></button>
+        <button class="pausa" type="button" id="pausa" aria-label="Pausar el carrusel">❚❚</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloque" id="tyris-tech">
+    <div class="envoltura">
+      <div class="intro">
+        <p class="antetitulo">Servicios tecnológicos que transforman tu negocio</p>
+        <h2>Tecnología para empresas <span class="acento">que impulsa tu transformación digital</span></h2>
+        <p>En Tyris Tech ayudamos a las empresas a crecer con soluciones tecnológicas adaptadas a sus necesidades. Somos tu socio para afrontar la transformación digital con inteligencia, eficiencia y resultados: mejoramos tus operaciones y aprovechamos la tecnología avanzada con un enfoque centrado en tu negocio.</p>
+        <a class="boton boton--verde" href="https://tyris.tech/tecnologia-que-impulsa-el-cambio/" rel="noopener">Conoce Tyris CORP</a>
+      </div>
+      <ul class="pilares">
+        <li><svg viewBox="0 0 34 34" fill="none" stroke-width="1.4" aria-hidden="true"><path d="M2 2l30 30M32 12v20H12"/></svg><h3>Desarrollo personalizado</h3><p>No creemos en soluciones genéricas. Analizamos cada caso para construir herramientas alineadas con tus objetivos, procesos y cultura.</p></li>
+        <li><svg viewBox="0 0 34 34" fill="none" stroke-width="1.4" aria-hidden="true"><path d="M2 2l30 30M32 12v20H12"/></svg><h3>IA adaptada a cada sector</h3><p>Cada industria tiene sus retos. Aplicamos inteligencia artificial con enfoque sectorial, con modelos que entienden tu entorno desde el primer día.</p></li>
+        <li><svg viewBox="0 0 34 34" fill="none" stroke-width="1.4" aria-hidden="true"><path d="M2 2l30 30M32 12v20H12"/></svg><h3>Enfoque ágil e innovador</h3><p>Ciclos cortos, avances validados y comunicación constante contigo. La innovación está en nuestro ADN.</p></li>
+        <li><svg viewBox="0 0 34 34" fill="none" stroke-width="1.4" aria-hidden="true"><path d="M2 2l30 30M32 12v20H12"/></svg><h3>Proyectos europeos de I+D+i</h3><p>Participamos en iniciativas nacionales y europeas, lo que nos mantiene en la vanguardia y nos permite traer lo último a tus proyectos.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="banda" aria-labelledby="t-consultoria">
+    <div class="envoltura">
+      <p class="antetitulo">Consultoría tecnológica enfocada en soluciones</p>
+      <h2 id="t-consultoria">Estrategias de transformación digital a la medida de tu empresa</h2>
+      <a class="boton boton--borde" href="#contacto">Solicita una consultoría gratuita</a>
+    </div>
+  </section>
+
+  <section class="bloque" id="servicios">
+    <div class="envoltura que-hacemos">
+      <img class="que-hacemos__movil" src="/tyris/img/movil.webp" width="600" height="1000" alt="App móvil de transporte a demanda desarrollada por Tyris: paradas en un mapa y ocupación estimada de cada servicio" loading="lazy">
+      <div>
+        <p class="antetitulo">Qué hacemos</p>
+        <h2>Transformamos ideas en soluciones tecnológicas <span class="acento">para empresas</span></h2>
+        <p style="margin-top:20px;max-width:64ch">Desarrollo de software, análisis de datos, inteligencia artificial y automatización: proyectos a medida que optimizan procesos, reducen costes y mejoran tu competitividad.</p>
+        <ol class="servicios">
+          <li><span class="num" aria-hidden="true">01</span><h3>Software a medida</h3><p>Aplicaciones web y móviles adaptadas a tu negocio y a tus usuarios. Del concepto al despliegue: flexibles, escalables, seguras y fáciles de usar.</p></li>
+          <li><span class="num" aria-hidden="true">02</span><h3>Inteligencia artificial</h3><p>Modelos de IA y machine learning que optimizan procesos, automatizan decisiones y mejoran la eficiencia operativa.</p></li>
+          <li><span class="num" aria-hidden="true">03</span><h3>Business Intelligence</h3><p>Convierte tus datos en conocimiento: cuadros de mando a medida que facilitan decisiones con una visualización clara de la información.</p></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <div class="cinta" aria-hidden="true">
+    <div class="cinta__fila"><span>Innovación</span><span>Creatividad</span><span>Disrupción</span><span>Transformación</span><span>Diseño UX/UI</span><span>Accesibilidad digital</span><span>Innovación</span><span>Creatividad</span><span>Disrupción</span><span>Transformación</span><span>Diseño UX/UI</span><span>Accesibilidad digital</span></div>
+    <div class="cinta__fila cinta__fila--inversa"><span>Inteligencia artificial</span><span>Machine learning</span><span>Automatización</span><span>Datos</span><span>Interfaces</span><span>Plataformas</span><span>Inteligencia artificial</span><span>Machine learning</span><span>Automatización</span><span>Datos</span><span>Interfaces</span><span>Plataformas</span></div>
+  </div>
+
+  <section class="bloque oscuro" id="productos">
+    <div class="envoltura waise">
+      <div>
+        <p class="antetitulo">Ecosistema Waise</p>
+        <h2 class="waise__marca">Waise<span>Suite</span></h2>
+        <p>La suite Waise nace de la experiencia de Tyris Tech con inteligencia artificial, automatización y diseño centrado en el usuario. Cada herramienta resuelve un reto concreto y pueden funcionar juntas o por separado, integrándose con lo que ya usas.</p>
+        <p style="margin-top:22px"><button class="boton boton--verde" type="button" data-abrir-chat data-pregunta="¿Qué producto Waise me conviene para la atención al cliente?">Pregunta cuál te conviene</button></p>
+      </div>
+      <div>
+        <div class="waise__engine">
+          <img src="/tyris/img/w-waiseengine.webp" width="460" height="219" alt="WaiseEngine (SmartEngine)" loading="lazy">
+          <p class="lema">Motor tecnológico inteligente</p>
+          <p>El corazón del ecosistema: el laboratorio de inteligencia aplicada donde se entrenan los modelos y nacen las tecnologías de cada producto. Todo empieza aquí.</p>
+        </div>
+        <ul class="productos">
+          <li><img src="/tyris/img/w-mood.webp" width="460" height="68" alt="WaiseMood" loading="lazy"><p class="lema">Percepción de tu marca en tiempo real</p><p>Analiza el estado emocional de usuarios en texto o voz para ajustar la comunicación y detectar fricciones antes de que escalen.</p></li>
+          <li><img src="/tyris/img/w-chat.webp" width="460" height="73" alt="WaiseChat" loading="lazy"><p class="lema">Atiende, agenda y convierte</p><p>Un chatbot entrenado con tu conocimiento, 24/7 en web, WhatsApp o Telegram y en varios idiomas. Como el de esta página.</p></li>
+          <li><img src="/tyris/img/w-agents.webp" width="460" height="64" alt="WaiseAgents" loading="lazy"><p class="lema">Agentes que ejecutan tareas</p><p>Automatiza procesos complejos con agentes autónomos que lanzan acciones y se comunican con tus sistemas.</p></li>
+          <li><img src="/tyris/img/w-mind.webp" width="460" height="74" alt="WaiseMind" loading="lazy"><p class="lema">Tus datos, con contexto</p><p>Consultas avanzadas sobre documentación interna y bases de conocimiento, con seguridad y control de acceso.</p></li>
+          <li><img src="/tyris/img/w-planner.webp" width="460" height="60" alt="WaisePlanner" loading="lazy"><p class="lema">Flujos y procesos industriales</p><p>Planifica, asigna tareas automáticamente y coordina a tu equipo con kanban, Gantt y alertas.</p></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloque oscuro" style="padding-top:0">
+    <div class="envoltura soluciones">
+      <div class="soluciones__texto">
+        <p class="antetitulo">Nuestras soluciones</p>
+        <h2>Soluciones tecnológicas que marcan la diferencia</h2>
+        <p>Con <strong>más de 10 años de experiencia</strong>, diseñamos apps móviles, plataformas web y herramientas de <strong>Business Intelligence</strong>; aplicamos <strong>Big Data e inteligencia artificial</strong> a decisiones estratégicas, y construimos <strong>chatbots y automatizaciones</strong> que aumentan la eficiencia.</p>
+        <p>Participamos en proyectos de innovación nacionales y europeos, con iniciativas como <strong>Kit Digital</strong> y <strong>Kit Consulting</strong>.</p>
+        <p style="margin-top:28px"><a class="boton boton--verde" href="https://tyris.tech/tecnologia-hecha-a-medida/" rel="noopener">Nuestros servicios</a></p>
+      </div>
+      <ul class="tarjetas">
+        <li class="tarjeta"><a href="https://tyris.tech/portfolio/footdatadesign-inteligencia-artificial-para-calzado/" rel="noopener"><img src="/tyris/img/calzado.webp" width="800" height="533" alt="Análisis de la pisada de un corredor sobre una cinta, con la estructura del pie superpuesta" loading="lazy"><h3>FootDataDesign: IA para diseñar calzado a medida <span aria-hidden="true">→</span></h3></a></li>
+        <li class="tarjeta"><a href="https://tyris.tech/portfolio/asistentes-conversacionales-inteligentes/" rel="noopener"><img src="/tyris/img/asistentes.webp" width="800" height="533" alt="Persona conversando con un asistente virtual en el portátil" loading="lazy"><h3>Asistentes conversacionales en la atención al cliente <span aria-hidden="true">→</span></h3></a></li>
+        <li class="tarjeta"><a href="https://tyris.tech/portfolio/soluciones-business-inteligence/" rel="noopener"><img src="/tyris/img/qualitv.webp" width="900" height="538" alt="Panel de QualiTV en un monitor con métricas de audiencia" loading="lazy"><h3>Business Intelligence <span aria-hidden="true">→</span></h3></a></li>
+        <li class="tarjeta"><a href="https://tyris.tech/portfolio/desarrollo-de-software-a-medida/" rel="noopener"><img src="/tyris/img/movil.webp" width="600" height="1000" style="object-position:top" alt="Pantallas de una app móvil de rutas y paradas" loading="lazy"><h3>Desarrollo de software a medida <span aria-hidden="true">→</span></h3></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="bloque" aria-label="Tyris en cifras">
+    <div class="envoltura">
+      <ul class="cifras">
+        <li><strong data-contar="500">500+</strong><span>Clientes</span></li>
+        <li><strong data-contar="2500">2.500+</strong><span>Proyectos</span></li>
+        <li><strong data-contar="10">10+</strong><span>Años</span></li>
+        <li><strong data-contar="100">100</strong><span>Profesionales</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="bloque testimonios" style="padding-top:0" aria-labelledby="t-opiniones">
+    <div class="envoltura">
+      <p class="antetitulo">Testimonios</p>
+      <h2 id="t-opiniones">Qué opinan <span class="acento">nuestros clientes</span></h2>
+      <div aria-live="polite">
+        <figure class="testimonio activo"><img src="/tyris/img/omnium.webp" width="200" height="200" alt="Global Omnium" loading="lazy"><blockquote>Tyris Software ha desarrollado una completa plataforma de Inteligencia de Negocios en el sector del agua con Global Omnium. La plataforma permite a los ingenieros hidráulicos tener un rápido acceso a información relevante como la detección de fugas, el mantenimiento predictivo o la previsión de la demanda de una manera eficiente, todo ello impulsado por Machine Learning.</blockquote><figcaption>Jaime Barba Sevillano</figcaption></figure>
+        <figure class="testimonio"><img src="/tyris/img/ford.webp" width="200" height="200" alt="Ford" loading="lazy"><blockquote>El sector de la automoción es cada vez más exigente con las soluciones de Inteligencia Artificial para la optimización de procesos. Trabajando con el equipo de Tyris AI hemos podido avanzar en la implantación de sistemas Machine Learning mejorando las métricas de producción, tiempos de parada y mantenimientos.</blockquote><figcaption>David Muñoz Tirado</figcaption></figure>
+        <figure class="testimonio"><img src="/tyris/img/ach.webp" width="200" height="200" alt="Acción contra el Hambre" loading="lazy"><blockquote>Gracias al desarrollo tecnológico aportado por Tyris podremos efectuar un diagnóstico pionero in situ de la desnutrición infantil a nivel mundial mediante el análisis de la imagen tomada desde un móvil.</blockquote><figcaption>Laura Medialdea Marcos</figcaption></figure>
+        <figure class="testimonio"><img src="/tyris/img/upv.webp" width="200" height="200" alt="Universitat Politècnica de València" loading="lazy"><blockquote>Tyris Software ha participado en el programa de incubación de la UPV que yo dirigí, durante más de 5 años a partir de 2012. Durante estos años, han desarrollado excelentes habilidades en el desarrollo de negocios y en cómo aplicar la última tecnología en el mercado de una manera ágil. Hemos sido testigos de cómo hicieron su primera salida en 2014 y cómo han logrado aplicar la última tecnología en productos que la sociedad está demandando.</blockquote><figcaption>Israel Griol Barres</figcaption></figure>
+        <figure class="testimonio"><img src="/tyris/img/acciona.webp" width="200" height="200" alt="Acciona" loading="lazy"><blockquote>En un mundo donde la labor del Data Science es crítica para un negocio, es muy importante saber rodearse del mejor partner para cada problema.</blockquote><figcaption>Acciona</figcaption></figure>
+      </div>
+      <div class="testimonios__nav">
+        <button type="button" data-testimonio="-1" aria-label="Testimonio anterior">←</button>
+        <button type="button" data-testimonio="1" aria-label="Testimonio siguiente">→</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloque oscuro" id="contacto" aria-labelledby="t-contacto">
+    <div class="envoltura contacto">
+      <div>
+        <p class="antetitulo">Contacto</p>
+        <h2 id="t-contacto">¿Tienes un proyecto? <span class="acento">¡Escríbenos!</span></h2>
+        <ul>
+          <li>Avenida Aragón 12, entresuelo · 46021 Valencia</li>
+          <li><a href="tel:+34961152302">+34 961 152 302</a></li>
+          <li><a href="mailto:info@tyris-software.com">info@tyris-software.com</a></li>
+        </ul>
+        <p style="margin-top:22px;font-size:15px">Propuesta sin formulario para no recoger datos en nombre de Tyris: <a href="https://tyris.tech/#contacto" rel="noopener" style="color:#fff">el formulario real está en tyris.tech</a>.</p>
+      </div>
+      <div class="contacto__caja">
+        <h3>¿Prefieres una respuesta ya?</h3>
+        <p>WaiseChat conoce nuestros servicios y productos y te responde al momento, a cualquier hora. Si necesitas a una persona, te dice cómo llegar a ella.</p>
+        <button class="boton boton--verde" type="button" data-abrir-chat>Hablar con WaiseChat</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="pie">
+  <div class="envoltura">
+    <nav aria-label="Legal de Tyris">
+      <a href="https://tyris.tech/proteccion-de-datos/" rel="noopener">Protección de datos</a>
+      <a href="https://tyris.tech/politica-de-cookies/" rel="noopener">Política de cookies</a>
+      <a href="https://tyris.tech/politica-de-seguridad-privacidad/" rel="noopener">Seguridad y privacidad</a>
+    </nav>
+    <p>Propuesta no oficial de <a href="https://ronaldherrera.es/tyris/">Ronald Herrera</a>. Marca, textos e imágenes: Tyris Tech S.L. Sin cookies ni analítica. Las conversaciones con el asistente se guardan 30 días para que Ronald pueda leerlas (<a href="https://ronaldherrera.es/privacidad">privacidad</a>).</p>
+  </div>
+</footer>
+
+<button class="chat-boton" id="chat-boton" type="button" data-abrir-chat aria-controls="chat" aria-expanded="false"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></i><b>¿Te ayudo?</b></button>
+
+<section class="chat" id="chat" role="dialog" aria-modal="false" aria-labelledby="chat-titulo">
+  <div class="chat__cab">
+    <span class="chat__icono" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></span>
+    <div><strong id="chat-titulo">Asistente de Tyris</strong><small>Demo con IA · no oficial</small></div>
+    <button class="chat__cerrar" type="button" id="chat-cerrar" aria-label="Cerrar el asistente">×</button>
+  </div>
+  <div class="chat__mensajes" id="chat-mensajes" aria-live="polite">
+    <div class="msg">¡Hola! Soy WaiseChat, el asistente de Tyris. Pregúntame por nuestros servicios, los productos Waise o cómo podemos ayudar a tu empresa.</div>
+    <div class="sugerencias" id="sugerencias">
+      <button type="button">¿Qué diferencia hay entre WaiseChat y WaiseMind?</button>
+      <button type="button">¿Con qué sectores trabajáis?</button>
+      <button type="button">¿Quién ha hecho esta página?</button>
+    </div>
+  </div>
+  <form class="chat__form" id="chat-form">
+    <label class="solo-lectores" for="chat-texto">Tu mensaje</label>
+    <textarea id="chat-texto" rows="1" maxlength="800" placeholder="Escribe tu pregunta…" required></textarea>
+    <button type="submit" aria-label="Enviar">➤</button>
+  </form>
+  <p class="chat__aviso">Respuestas generadas con IA; pueden equivocarse. <a href="https://ronaldherrera.es/privacidad">Privacidad</a></p>
+</section>
+
+<script>
+(() => {
+  const reducir = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Cabecera y menú móvil
+  const cabecera = document.getElementById('cabecera');
+  addEventListener('scroll', () => cabecera.classList.toggle('con-sombra', scrollY > 10), { passive: true });
+  const menu = document.getElementById('menu'), hamburguesa = document.getElementById('hamburguesa');
+  hamburguesa.addEventListener('click', () => {
+    const abierto = menu.classList.toggle('abierto');
+    hamburguesa.setAttribute('aria-expanded', abierto);
+  });
+  menu.addEventListener('click', e => { if (e.target.closest('a')) { menu.classList.remove('abierto'); hamburguesa.setAttribute('aria-expanded', false); } });
+
+  // Carrusel de los dos héroes: pausa al pasar el ratón, al enfocar y con el botón; sin autoavance si se pide menos movimiento
+  const diapos = [...document.querySelectorAll('.diapo')], puntos = [...document.querySelectorAll('.punto')];
+  const carrusel = document.getElementById('carrusel'), pausa = document.getElementById('pausa');
+  let actual = 0, temporizador = null, pausado = reducir;
+  const ir = n => {
+    actual = (n + diapos.length) % diapos.length;
+    diapos.forEach((d, i) => { d.classList.toggle('activa', i === actual); d.setAttribute('aria-hidden', i !== actual); d.inert = i !== actual; });
+    puntos.forEach((p, i) => p.setAttribute('aria-current', i === actual));
+  };
+  const arrancar = () => { clearInterval(temporizador); if (!pausado) temporizador = setInterval(() => ir(actual + 1), 9000); };
+  const pintarPausa = () => { pausa.textContent = pausado ? '▶' : '❚❚'; pausa.setAttribute('aria-label', pausado ? 'Reanudar el carrusel' : 'Pausar el carrusel'); };
+  document.querySelectorAll('[data-mover]').forEach(b => b.addEventListener('click', () => { ir(actual + +b.dataset.mover); arrancar(); }));
+  puntos.forEach(p => p.addEventListener('click', () => { ir(+p.dataset.ir); arrancar(); }));
+  pausa.addEventListener('click', () => { pausado = !pausado; pintarPausa(); arrancar(); });
+  carrusel.addEventListener('mouseenter', () => clearInterval(temporizador));
+  carrusel.addEventListener('mouseleave', arrancar);
+  carrusel.addEventListener('focusin', () => clearInterval(temporizador));
+  ir(0); pintarPausa(); arrancar();
+
+  // Cifras: el número real ya está en el HTML; la animación solo es decorativa
+  if (!reducir && 'IntersectionObserver' in window) {
+    // Punto de miles siempre (Intl en español no lo pone en números de 4 cifras)
+    const formato = { format: n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.') };
+    const obs = new IntersectionObserver(entradas => entradas.forEach(e => {
+      if (!e.isIntersecting) return;
+      obs.unobserve(e.target);
+      const el = e.target, fin = +el.dataset.contar, sufijo = el.textContent.includes('+') ? '+' : '', t0 = performance.now();
+      const paso = t => {
+        const p = Math.min(1, (t - t0) / 1400), v = Math.round(fin * (1 - Math.pow(1 - p, 3)));
+        el.textContent = formato.format(v) + sufijo;
+        if (p < 1) requestAnimationFrame(paso);
+      };
+      requestAnimationFrame(paso);
+    }), { threshold: .6 });
+    document.querySelectorAll('[data-contar]').forEach(el => obs.observe(el));
+  }
+
+  // Testimonios
+  const testimonios = [...document.querySelectorAll('.testimonio')];
+  let tActual = 0;
+  document.querySelectorAll('[data-testimonio]').forEach(b => b.addEventListener('click', () => {
+    testimonios[tActual].classList.remove('activo');
+    tActual = (tActual + +b.dataset.testimonio + testimonios.length) % testimonios.length;
+    testimonios[tActual].classList.add('activo');
+  }));
+
+  // Asistente
+  const chat = document.getElementById('chat'), chatBoton = document.getElementById('chat-boton');
+  const lista = document.getElementById('chat-mensajes'), form = document.getElementById('chat-form'), campo = document.getElementById('chat-texto');
+  const historial = [];
+  const id = crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (c ^ Math.random() * 16 >> c / 4).toString(16));
+  let ocupado = false;
+
+  const abrir = pregunta => {
+    chat.classList.add('abierto'); chatBoton.classList.add('oculto'); chatBoton.setAttribute('aria-expanded', true);
+    if (pregunta) enviar(pregunta); else campo.focus();
+  };
+  const cerrar = () => { chat.classList.remove('abierto'); chatBoton.classList.remove('oculto'); chatBoton.setAttribute('aria-expanded', false); chatBoton.focus(); };
+  document.querySelectorAll('[data-abrir-chat]').forEach(b => b.addEventListener('click', () => abrir(b.dataset.pregunta)));
+  document.getElementById('chat-cerrar').addEventListener('click', cerrar);
+  addEventListener('keydown', e => { if (e.key === 'Escape' && chat.classList.contains('abierto')) cerrar(); });
+
+  // Markdown mínimo y seguro: se escapa todo y solo se permiten negritas, enlaces https y listas
+  const escapar = t => t.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const formatear = texto => {
+    let h = escapar(texto)
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, '<a href="$2" rel="noopener" target="_blank">$1</a>')
+      .replace(/(^|\s)((?:[a-z0-9-]+\.)+(?:es|com|tech))(?=[\s.,;:)]|$)/gi, '$1<a href="https://$2" rel="noopener" target="_blank">$2</a>');
+    h = h.replace(/(?:^|\n)((?:[-•] .+(?:\n|$))+)/g, (_, bloque) => '<ul>' + bloque.trim().split('\n').map(l => '<li>' + l.replace(/^[-•] /, '') + '</li>').join('') + '</ul>');
+    return h.replace(/\n/g, '<br>');
+  };
+  const pintar = (texto, yo) => {
+    const d = document.createElement('div');
+    d.className = 'msg' + (yo ? ' msg--yo' : '');
+    if (yo) d.textContent = texto; else d.innerHTML = formatear(texto);
+    lista.appendChild(d); lista.scrollTop = lista.scrollHeight;
+    return d;
+  };
+
+  async function enviar(texto) {
+    texto = texto.trim();
+    if (!texto || ocupado) return;
+    ocupado = true;
+    document.getElementById('sugerencias')?.remove();
+    pintar(texto, true);
+    historial.push({ rol: 'usuario', texto });
+    const pensando = pintar('Escribiendo…');
+    pensando.classList.add('msg--pensando');
+    let respuesta;
+    try {
+      const r = await fetch('/tyris/asistente.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, mensajes: historial }) });
+      respuesta = (await r.json()).respuesta;
+    } catch { /* sin servidor PHP (vista local) o sin conexión */ }
+    respuesta ||= 'Ahora mismo no puedo responder. Para hablar con Tyris: info@tyris-software.com o +34 961 152 302.';
+    pensando.remove();
+    pintar(respuesta);
+    historial.push({ rol: 'asistente', texto: respuesta });
+    ocupado = false;
+  }
+  form.addEventListener('submit', e => { e.preventDefault(); const t = campo.value; campo.value = ''; enviar(t); });
+  campo.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); } });
+  lista.addEventListener('click', e => { const b = e.target.closest('.sugerencias button'); if (b) enviar(b.textContent); });
+
+  // Dentro de la maqueta, lo que sale de la propuesta se abre en otra pestaña
+  document.querySelectorAll('a[href^="http"], a[href^="mailto:"], a[href^="tel:"]').forEach(a => { a.target = '_blank'; });
+  // Sin enfocar el campo: desde dentro de un iframe arrastraría el scroll de la página que lo contiene
+  if (location.hash === '#chat') { document.documentElement.classList.add('modo-chat'); chat.classList.add('abierto'); }
+  // La presentación de fuera (mismo origen) puede lanzar preguntas a este asistente
+  window.preguntar = texto => enviar(texto);
+})();
+</script>
+</body>
+</html>
