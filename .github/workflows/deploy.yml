@@ -23,16 +23,25 @@ jobs:
           npm install
           npm run build
 
-      # SDK oficial de Anthropic para el chat con la versión IA (PHP 8.1, como el Hostinger).
+      # SDK oficial de Anthropic para el chat con la versión IA (composer fija PHP 8.1; el Hostinger va con 8.3).
       # Va a _lib/vendor, que el .htaccess de _lib protege: PHP lo usa, pero no se abre desde el navegador.
       - name: Dependencias PHP del chat
         run: |
           composer install --no-dev --no-interaction --prefer-dist --working-dir=servidor
           cp -r servidor/vendor dist/_lib/vendor
 
-      - name: Deploy 🚀
-        uses: peaceiris/actions-gh-pages@v4
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./dist
-          publish_branch: deploy
+      # rsync por SSH, igual que Studio, eSolar, Protop y Tankily: sube solo lo que cambia y borra lo que ya no existe.
+      # config-correo.php, config-chat.php, ranking-skills/, chat-conversaciones/ y voz-uso.json están fuera de
+      # public_html, así que rsync nunca los toca. .well-known (certificados) tampoco.
+      - name: Deploy to Hostinger via rsync (SSH) 🚀
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+          DESTINO: ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:${{ secrets.SSH_RUTA }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          rsync -rlz --checksum --delete-delay --exclude '.well-known/' \
+            -e "ssh -i ~/.ssh/deploy -p ${{ secrets.SSH_PORT }}" \
+            ./dist/ "$DESTINO"
